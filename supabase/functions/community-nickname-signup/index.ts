@@ -23,8 +23,10 @@ Deno.serve(async(req:Request)=>{
  try {
   const body=await req.json();
   const nickname=String(body?.nickname||"").trim().toLowerCase();
+  const tag=String(body?.tag||"").trim();
   const password=String(body?.password||"");
   if(!/^[a-z0-9_]{3,20}$/.test(nickname)) return json({error:"Use um nickname de 3 a 20 caracteres: letras, números ou _."},400,origin);
+  if(!/^[a-zA-Z0-9_-]{3,20}$/.test(tag)) return json({error:"A TAG deve ter de 3 a 20 caracteres: letras, números, _ ou hífen."},400,origin);
   if(password.length<10 || password.length>72) return json({error:"A senha deve ter entre 10 e 72 caracteres."},400,origin);
   const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if(!serviceKey) throw new Error("Configuração segura indisponível.");
@@ -35,7 +37,7 @@ Deno.serve(async(req:Request)=>{
   const rate=await fetch(PROJECT_URL+"/rest/v1/rpc/community_check_signup_rate_limit",{method:"POST",headers:{"apikey":serviceKey,"Authorization":"Bearer "+serviceKey,"Content-Type":"application/json"},body:JSON.stringify({p_ip_hash:ipHash})});
   if(!rate.ok || await rate.json()!==true) return json({error:"Limite de cadastros atingido para esta conexão. Tente novamente mais tarde."},429,origin);
   const internalEmail=nickname+"@members.divulgacearavagas.com";
-  const created=await fetch(PROJECT_URL+"/auth/v1/admin/users",{method:"POST",headers:{"apikey":serviceKey,"Authorization":"Bearer "+serviceKey,"Content-Type":"application/json"},body:JSON.stringify({email:internalEmail,password,email_confirm:true,user_metadata:{community_nickname:nickname,login_method:"nickname"}})});
+  const created=await fetch(PROJECT_URL+"/auth/v1/admin/users",{method:"POST",headers:{"apikey":serviceKey,"Authorization":"Bearer "+serviceKey,"Content-Type":"application/json"},body:JSON.stringify({email:internalEmail,password,email_confirm:true,user_metadata:{community_nickname:nickname,community_tag:tag,login_method:"nickname"}})});
   const result=await created.json().catch(()=>null);
   if(!created.ok) {
    if(created.status===422 || created.status===409) return json({error:"Esse nickname já está em uso. Escolha outro."},409,origin);
