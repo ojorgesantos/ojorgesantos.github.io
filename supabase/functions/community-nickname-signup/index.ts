@@ -22,12 +22,16 @@ Deno.serve(async(req:Request)=>{
  if(apikey!==PUBLISHABLE) return json({error:"Solicitação não autorizada."},401,origin);
  try {
   const body=await req.json();
+  const mode=String(body?.mode||"nickname");
   const nickname=String(body?.nickname||"").trim().toLowerCase();
   const tag=String(body?.tag||"").trim();
+  const email=String(body?.email||"").trim().toLowerCase();
   const password=String(body?.password||"");
   if(!/^[a-z0-9_]{3,20}$/.test(nickname)) return json({error:"Use um nickname de 3 a 20 caracteres: letras, números ou _."},400,origin);
   if(!/^[a-zA-Z0-9_-]{3,20}$/.test(tag)) return json({error:"A TAG deve ter de 3 a 20 caracteres: letras, números, _ ou hífen."},400,origin);
-  if(password.length<10 || password.length>72) return json({error:"A senha deve ter entre 10 e 72 caracteres."},400,origin);
+  if(password.length<8 || password.length>72 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) return json({error:"Use uma senha de pelo menos 8 caracteres, com letras maiúsculas, minúsculas e números."},400,origin);
+  if(mode!=="email" && mode!=="nickname") return json({error:"Modalidade de cadastro inválida."},400,origin);
+  if(mode==="email" && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({error:"Informe um e-mail válido."},400,origin);
   const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if(!serviceKey) throw new Error("Configuração segura indisponível.");
   const forwarded=req.headers.get("x-forwarded-for")||"";
@@ -36,6 +40,17 @@ Deno.serve(async(req:Request)=>{
   const ipHash=await hashIp(ip,serviceKey);
   const rate=await fetch(PROJECT_URL+"/rest/v1/rpc/community_check_signup_rate_limit",{method:"POST",headers:{"apikey":serviceKey,"Authorization":"Bearer "+serviceKey,"Content-Type":"application/json"},body:JSON.stringify({p_ip_hash:ipHash})});
   if(!rate.ok || await rate.json()!==true) return json({error:"Limite de cadastros atingido para esta conexão. Tente novamente mais tarde."},429,origin);
+  if(mode==="email") {
+   const signup=await fetch(PROJECT_URL+"/auth/v1/signup",{method:"POST",headers:{"apikey":PUBLISHABLE,"Content-Type":"application/json"},body:JSON.stringify({email,password,data:{community_nickname:nickname,community_tag:tag,login_method:"email"}})});
+   const signupResult=await signup.json().catch(()=>null);
+   if(!signup.ok) {
+    const detail=String(signupResult?.msg||signupResult?.message||signupResult?.error_description||"");
+    if(signup.status===422 || signup.status===409) return json({error:"Não foi possível concluir o cadastro. Confira se o e-mail já está cadastrado."},409,origin);
+    console.error("Email signup failed",signup.status,detail);
+    return json({error:"Não foi possível criar a conta por e-mail. Confira os dados e tente novamente."},400,origin);
+   }
+   return json({success:true,requiresEmailConfirmation:true,message:"Cadastro recebido. Verifique sua caixa de entrada para confirmar o e-mail."},201,origin);
+  }
   const internalEmail=nickname+"@members.divulgacearavagas.com";
   const created=await fetch(PROJECT_URL+"/auth/v1/admin/users",{method:"POST",headers:{"apikey":serviceKey,"Authorization":"Bearer "+serviceKey,"Content-Type":"application/json"},body:JSON.stringify({email:internalEmail,password,email_confirm:true,user_metadata:{community_nickname:nickname,community_tag:tag,login_method:"nickname"}})});
   const result=await created.json().catch(()=>null);
