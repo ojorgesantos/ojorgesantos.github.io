@@ -87,6 +87,13 @@ $("signupBtn").onclick=async()=>{
  if(!validNickname(nickname)){message("authMessage","Nickname: use de 3 a 20 caracteres, letras, números ou _.","error");return}
  if(!validTag(tag)){message("authMessage","TAG: use de 3 a 20 caracteres, letras, números, _ ou hífen.","error");return}
  if(password.length<10){message("authMessage","A senha precisa ter pelo menos 10 caracteres.","error");return}
+ const [nickCheck,tagCheck]=await Promise.all([
+  client.from("community_profiles").select("user_id").ilike("nickname",nickname).limit(1),
+  client.from("community_profiles").select("user_id").ilike("tag",tag).limit(1)
+ ]);
+ if(nickCheck.error||tagCheck.error){message("authMessage","Não foi possível validar nickname e TAG. Tente novamente.","error");return}
+ if(nickCheck.data?.length){message("authMessage","Esse nickname já está em uso.","error");return}
+ if(tagCheck.data?.length){message("authMessage","Essa TAG já está em uso. Escolha outra.","error");return}
  $("signupBtn").disabled=true;$("signupBtn").textContent="Criando conta…";
  try{
   if(mode==="email"){
@@ -153,7 +160,7 @@ async function loadMembers(){
 }
 function renderProfile(){const p=currentProfile;if(!p)return;$("profileInitial").textContent=initials(p.display_name||p.nickname);$("profileName").textContent=p.display_name||p.nickname;$("profileTag").textContent="@"+p.tag;$("profileStats").textContent="Nível "+p.level+" · "+p.xp_total+" XP · "+p.current_streak+" dias de sequência";$("editDisplayName").value=p.display_name||"";$("editTag").value=p.tag;$("editBio").value=p.bio||""}
 $("saveProfile").onclick=async()=>{const tag=cleanTag($("editTag").value);if(!validTag(tag)){$("profileMessage").textContent="A TAG precisa ter 3 a 20 caracteres e usar letras, números, _ ou hífen.";return}const patch={display_name:$("editDisplayName").value.trim().slice(0,40),tag,bio:$("editBio").value.trim().slice(0,180),updated_at:new Date().toISOString()};const {data,error}=await client.from("community_profiles").update(patch).eq("user_id",currentUser.id).select().single();$("profileMessage").textContent=error?(error.code==="23505"?"Essa TAG já está sendo usada. Escolha outra.":error.message):"Perfil atualizado.";if(data){currentProfile=data;renderProfile()}};
-client.auth.onAuthStateChange((_event,session)=>{if(session&&!currentUser){currentUser=session.user;setTimeout(afterLogin,0)}else if(!session){currentUser=null;showAuth()}});
+client.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session){currentUser=null;currentProfile=null;showAuth()}});
 client.auth.getSession().then(({data})=>{if(data.session)afterLogin();else showAuth()});
 })();
 </script>
