@@ -34,7 +34,7 @@
 </div>
 <div id="authMessage" class="notice hidden" role="status"></div></div></section>
 <section id="appView" class="layout hidden">
-<aside class="sidebar"><nav class="nav"><button data-view="feed" class="active"><span class="ico">⌂</span> Início</button><button data-view="members"><span class="ico">♙</span> Membros</button><button data-view="profile"><span class="ico">◉</span> Meu perfil</button></nav><div class="side-note">Comunidade aberta, com convivência respeitosa. Conteúdo ofensivo, spam e assédio podem ser removidos pela moderação.</div></aside>
+<aside class="sidebar"><nav class="nav"><button data-view="feed" class="active"><span class="ico">⌂</span> Início</button><button data-view="members"><span class="ico">♙</span> Membros</button><button data-view="messages"><span class="ico">✉</span> Chats</button><button data-view="profile"><span class="ico">◉</span> Meu perfil</button></nav><div class="side-note">Comunidade aberta, com convivência respeitosa. Conteúdo ofensivo, spam e assédio podem ser removidos pela moderação.</div></aside>
 <div class="content">
 <section id="feedView">
 <div class="panel checkin"><div class="checkrow"><div><div class="eyebrow" style="color:#315bd7">PRESENÇA DIÁRIA</div><h2 style="margin-top:5px">Seu check-in</h2><div class="sub">Marque presença e mantenha sua sequência.</div><div class="checkstats"><div class="metric"><b id="xpValue">0</b><span>XP TOTAL</span></div><div class="metric"><b id="levelValue">1</b><span>NÍVEL</span></div><div class="metric"><b id="streakValue">0</b><span>DIAS SEGUIDOS</span></div></div></div><button id="checkinBtn" class="btn btn-primary">✓ Fazer check-in · +10 XP</button></div><div id="checkinMessage" class="sub" style="margin-top:12px" aria-live="polite"></div><div class="xpbar"><span id="xpProgress" style="width:0%"></span></div><div id="xpCaption" class="muted" style="margin-top:6px">Progresso para o próximo nível</div></div>
@@ -42,6 +42,7 @@
 <div class="panel"><div class="panel-head"><div><h2>Publicações recentes</h2><div class="sub">Converse, acompanhe e conheça novas ideias.</div></div><button id="refreshFeed" class="btn btn-light">Atualizar</button></div><div id="feedList"><div class="empty">Carregando publicações…</div></div></div>
 </section>
 <section id="membersView" class="hidden"><div class="panel"><div class="panel-head"><div><h2>Conheça os membros</h2><div class="sub">Encontre pessoas e acompanhe seus perfis.</div></div></div><div id="memberList" class="members"><div class="empty">Carregando membros…</div></div></div></section>
+<section id="messagesView" class="hidden"><div class="panel"><div class="panel-head"><div><h2>Conversas privadas</h2><div class="sub">Mensagens individuais entre dois membros.</div></div><button id="refreshChats" class="btn btn-light">Atualizar</button></div><div id="chatList"><div class="empty">Carregando conversas…</div></div></div><div id="chatPanel" class="panel hidden"><div class="panel-head"><div><h2 id="chatTitle">Conversa</h2><div class="sub">Chat privado individual</div></div><button id="closeChat" class="btn btn-light">Voltar</button></div><div id="chatMessages" style="max-height:420px;overflow:auto;padding:8px 0"></div><div class="comment-form"><input id="chatInput" maxlength="5000" placeholder="Escreva uma mensagem…"><button id="sendMessage" class="btn btn-primary">Enviar</button></div></div></section>
 <section id="profileView" class="hidden"><div class="panel"><div class="panel-head"><div><h2>Meu perfil</h2><div class="sub">Sua identidade dentro da Comunidade.</div></div></div><div class="profile-top"><div class="profile-avatar" id="profileInitial">EC</div><div><div class="profile-name" id="profileName">Membro</div><div class="profile-tag" id="profileTag">@TAG</div><div class="muted" id="profileStats"></div></div></div><div class="field"><label>NOME DE EXIBIÇÃO</label><input id="editDisplayName" maxlength="40"></div><div class="field"><label>SUA TAG</label><input id="editTag" maxlength="20"></div><div class="field"><label>BIOGRAFIA</label><input id="editBio" maxlength="180" placeholder="Conte um pouco sobre você"></div><button id="saveProfile" class="btn btn-primary">Salvar perfil</button><div id="profileMessage" class="sub"></div></div></section>
 </div></section>
 <div class="footer">Divulga Ceará & Empregos · Comunidade independente</div>
@@ -53,7 +54,7 @@ const URL="https://zhadzgjghuruflobevrp.supabase.co";
 const KEY="sb_publishable_XzPbCAvEnG1TeR4cOeYKOA_r26onemx";
 const client=supabase.createClient(URL,KEY);
 const $=id=>document.getElementById(id);
-let currentUser=null,currentProfile=null,view="feed";
+let currentUser=null,currentProfile=null,view="feed",activeConversation=null,activeOtherUser=null,activeChannel=null;
 function message(id,text,type){const el=$(id);el.textContent=text;el.className="notice "+(type||"");el.classList.remove("hidden")}
 function clearMessage(id){$(id).classList.add("hidden")}
 function cleanNickname(v){return v.trim().toLowerCase()}
@@ -64,7 +65,7 @@ function alias(n){return cleanNickname(n)+"@members.divulgacearavagas.com"}
 function initials(s){return (s||"EC").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()}
 function showAuth(){ $("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("logoutTop").classList.add("hidden")}
 function showApp(){ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutTop").classList.remove("hidden")}
-function setView(next){view=next;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===next));["feed","members","profile"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==next));if(next==="members")loadMembers();if(next==="profile")renderProfile()}
+function setView(next){view=next;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===next));["feed","members","messages","profile"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==next));if(next==="members")loadMembers();if(next==="messages")loadChats();if(next==="profile")renderProfile()}
 async function ensureProfile(){
  const {data,error}=await client.from("community_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
  if(error)throw error;
@@ -144,6 +145,46 @@ async function refreshFeed(){
 }
 $("publishBtn").onclick=async()=>{const body=$("postBody").value.trim();if(!body)return; if(body.length>3000)return; $("publishBtn").disabled=true;const {error}=await client.from("community_posts").insert({author_id:currentUser.id,body});$("publishBtn").disabled=false;if(error){alert("Não foi possível publicar. "+error.message);return}$("postBody").value="";$("charCount").textContent="0 / 3000";await refreshFeed()};
 $("refreshFeed").onclick=refreshFeed;
+$("refreshChats").onclick=loadChats;
+$("closeChat").onclick=async()=>{if(activeChannel){await client.removeChannel(activeChannel);activeChannel=null}activeConversation=null;$("chatPanel").classList.add("hidden");loadChats()};
+async function startChat(otherId){
+ const uid=currentUser.id;
+ const [a,b]=await Promise.all([
+  client.from("community_conversations").select("id").eq("created_by",uid).eq("invited_user_id",otherId).maybeSingle(),
+  client.from("community_conversations").select("id").eq("created_by",otherId).eq("invited_user_id",uid).maybeSingle()
+ ]);
+ let conversation=(a.data||b.data||{}).id;
+ if(!conversation){
+  const {data,error}=await client.from("community_conversations").insert({created_by:uid,invited_user_id:otherId}).select("id").single();
+  if(error){alert("Não foi possível iniciar a conversa. "+error.message);return}conversation=data.id;
+ }
+ await openChat(conversation,otherId);setView("messages");
+}
+async function loadChats(){
+ const box=$("chatList");box.innerHTML='<div class="empty">Carregando conversas…</div>';
+ const uid=currentUser.id;const {data:convs,error}=await client.from("community_conversations").select("id,created_by,invited_user_id,updated_at").or("created_by.eq."+uid+",invited_user_id.eq."+uid).order("updated_at",{ascending:false}).limit(40);
+ if(error){box.innerHTML='<div class="empty">Não foi possível carregar suas conversas.</div>';return}
+ if(!convs.length){box.innerHTML='<div class="empty">Você ainda não tem conversas. Vá até Membros e toque em Mensagem para iniciar um chat privado.</div>';return}
+ const otherIds=[...new Set(convs.map(c=>c.created_by===uid?c.invited_user_id:c.created_by))];const {data:profiles}=await client.from("community_profiles").select("user_id,nickname,tag").in("user_id",otherIds);const map=new Map((profiles||[]).map(p=>[p.user_id,p]));box.innerHTML="";
+ convs.forEach(c=>{const otherId=c.created_by===uid?c.invited_user_id:c.created_by,p=map.get(otherId)||{nickname:"Membro",tag:""};const row=document.createElement("button");row.className="member";row.style.width="100%";row.style.background="#fff";row.style.textAlign="left";const av=document.createElement("div");av.className="avatar";av.textContent=initials(p.nickname);const info=document.createElement("div");info.className="member-info";const name=document.createElement("b");name.textContent=p.nickname;const sub=document.createElement("small");sub.textContent="@"+p.tag+" · Conversa privada";info.append(name,sub);row.append(av,info);row.onclick=()=>openChat(c.id,otherId);box.append(row)});
+}
+async function openChat(conversationId,otherId){
+ if(activeChannel){await client.removeChannel(activeChannel);activeChannel=null}
+ activeConversation=conversationId;activeOtherUser=otherId;
+ const {error:joinError}=await client.from("community_conversation_members").upsert({conversation_id:conversationId,user_id:currentUser.id},{onConflict:"conversation_id,user_id",ignoreDuplicates:true});
+ if(joinError){alert("Não foi possível abrir a conversa. "+joinError.message);return}
+ const {data:p}=await client.from("community_profiles").select("nickname,tag").eq("user_id",otherId).maybeSingle();$("chatTitle").textContent=p?p.nickname+" · @"+p.tag:"Conversa privada";$("chatPanel").classList.remove("hidden");await loadMessages();
+ activeChannel=client.channel("community-dm-"+conversationId).on("postgres_changes",{event:"INSERT",schema:"public",table:"community_messages",filter:"conversation_id=eq."+conversationId},()=>loadMessages()).subscribe();
+}
+async function loadMessages(){
+ if(!activeConversation)return;const box=$("chatMessages");const {data,error}=await client.from("community_messages").select("id,sender_id,body,created_at").eq("conversation_id",activeConversation).order("created_at",{ascending:true}).limit(100);
+ if(error){box.textContent="Não foi possível carregar as mensagens.";return}box.innerHTML="";
+ (data||[]).forEach(m=>{const item=document.createElement("div");item.style.cssText="max-width:82%;margin:7px 0;padding:10px 12px;border-radius:13px;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;"+(m.sender_id===currentUser.id?"margin-left:auto;background:#eaf0ff;color:#263e8b":"margin-right:auto;background:#f1f4f9;color:#27334a");item.textContent=m.body;box.append(item)});box.scrollTop=box.scrollHeight;
+ const ids=(data||[]).filter(m=>m.sender_id!==currentUser.id&&!m.read_at).map(m=>m.id);if(ids.length)await client.from("community_messages").update({read_at:new Date().toISOString()}).in("id",ids);
+}
+$("sendMessage").onclick=async()=>{const body=$("chatInput").value.trim();if(!body||!activeConversation)return;$("sendMessage").disabled=true;const {error}=await client.from("community_messages").insert({conversation_id:activeConversation,sender_id:currentUser.id,body});$("sendMessage").disabled=false;if(error){alert("Não foi possível enviar. "+error.message);return}$("chatInput").value="";await loadMessages()};
+$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("sendMessage").click()}});
+
 async function loadCheckin(){
  const {data:p}=await client.from("community_profiles").select("xp_total,level,current_streak,last_checkin_date").eq("user_id",currentUser.id).single();if(!p)return;
  $("xpValue").textContent=p.xp_total;$("levelValue").textContent=p.level;$("streakValue").textContent=p.current_streak;
@@ -158,7 +199,7 @@ async function loadMembers(){
  const {data,error}=await client.from("community_profiles").select("user_id,nickname,tag,level,xp_total,bio").order("created_at",{ascending:false}).limit(60);
  if(error){box.innerHTML='<div class="empty">Não foi possível carregar os membros.</div>';return}
  const {data:follows}=await client.from("community_follows").select("followed_id").eq("follower_id",currentUser.id);const followed=new Set((follows||[]).map(f=>f.followed_id));box.innerHTML="";
- data.filter(p=>p.user_id!==currentUser.id).forEach(p=>{const card=document.createElement("div");card.className="member";const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=initials(p.nickname);const info=document.createElement("div");info.className="member-info";const name=document.createElement("b");name.textContent=p.nickname;const small=document.createElement("small");small.textContent="@"+p.tag+" · Nível "+p.level;info.append(name,small);const btn=document.createElement("button");btn.className="btn "+(followed.has(p.user_id)?"btn-light":"btn-primary");btn.textContent=followed.has(p.user_id)?"Seguindo":"Seguir";btn.onclick=async()=>{btn.disabled=true;if(followed.has(p.user_id))await client.from("community_follows").delete().eq("follower_id",currentUser.id).eq("followed_id",p.user_id);else await client.from("community_follows").insert({follower_id:currentUser.id,followed_id:p.user_id});await loadMembers()};card.append(avatar,info,btn);box.append(card)});
+ data.filter(p=>p.user_id!==currentUser.id).forEach(p=>{const card=document.createElement("div");card.className="member";const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=initials(p.nickname);const info=document.createElement("div");info.className="member-info";const name=document.createElement("b");name.textContent=p.nickname;const small=document.createElement("small");small.textContent="@"+p.tag+" · Nível "+p.level;info.append(name,small);const btn=document.createElement("button");btn.className="btn "+(followed.has(p.user_id)?"btn-light":"btn-primary");btn.textContent=followed.has(p.user_id)?"Seguindo":"Seguir";btn.onclick=async()=>{btn.disabled=true;if(followed.has(p.user_id))await client.from("community_follows").delete().eq("follower_id",currentUser.id).eq("followed_id",p.user_id);else await client.from("community_follows").insert({follower_id:currentUser.id,followed_id:p.user_id});await loadMembers()};const messageBtn=document.createElement("button");messageBtn.className="btn btn-light";messageBtn.textContent="Mensagem";messageBtn.onclick=()=>startChat(p.user_id);card.append(avatar,info,btn,messageBtn);box.append(card)});
  if(!data.length)box.innerHTML='<div class="empty">Ainda não há membros cadastrados.</div>';
 }
 function renderProfile(){const p=currentProfile;if(!p)return;$("profileInitial").textContent=initials(p.display_name||p.nickname);$("profileName").textContent=p.display_name||p.nickname;$("profileTag").textContent="@"+p.tag;$("profileStats").textContent="Nível "+p.level+" · "+p.xp_total+" XP · "+p.current_streak+" dias de sequência";$("editDisplayName").value=p.display_name||"";$("editTag").value=p.tag;$("editBio").value=p.bio||""}
