@@ -17,20 +17,20 @@
 <header class="header"><div class="brand"><div class="logo">EC</div><div><strong>DIVULGA CEARÁ & EMPREGOS</strong><small>Comunidade oficial</small></div></div><div class="top-actions"><a class="btn btn-light" href="https://divulgacearavagas.wordpress.com/" style="text-decoration:none">Portal</a><button id="logoutTop" class="btn btn-light hidden">Sair</button></div></header>
 <section class="hero"><div class="eyebrow">UMA COMUNIDADE. MUITAS CONEXÕES.</div><h1>Seu espaço começa aqui.</h1><p>Crie seu perfil, escolha sua TAG, compartilhe ideias em texto, acompanhe membros e evolua com o check-in diário.</p></section>
 <section id="authView" class="authwrap"><div class="authbox"><h2>Entre na Comunidade</h2><p>O acesso é aberto. Crie sua conta ou entre para participar das publicações e conquistas.</p><div class="tabs"><button id="tabLogin" class="active">Entrar</button><button id="tabSignup">Criar conta</button></div>
-<div id="loginForm">
+<div id="loginForm"><button id="googleLoginBtn" class="btn btn-light" style="width:100%;margin-bottom:12px">G  Continuar com Google</button><div class="sub" style="text-align:center;margin-bottom:12px">ou entre com seus dados</div>
 <div class="field"><label>FORMA DE ACESSO</label><select id="loginMode" class="fieldInput" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:11px"><option value="email">E-mail e senha</option><option value="nickname">Nickname e senha</option></select></div>
 <div class="field"><label id="loginIdLabel">E-MAIL</label><input id="loginId" autocomplete="username" placeholder="Seu e-mail"></div>
 <div class="field"><label>SENHA</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Sua senha"></div>
 <button id="loginBtn" class="btn btn-primary" style="width:100%">Entrar</button>
 </div>
-<div id="signupForm" class="hidden">
+<div id="signupForm" class="hidden"><button id="googleSignupBtn" class="btn btn-light" style="width:100%;margin-bottom:12px">G  Cadastrar com Google</button><div class="sub" style="text-align:center;margin-bottom:12px">ou cadastre-se com e-mail ou nickname</div>
 <div class="field"><label>FORMA DE CADASTRO</label><select id="signupMode" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:11px"><option value="email">E-mail e senha</option><option value="nickname">Nickname e senha</option></select></div>
 <div class="field" id="emailField"><label>E-MAIL</label><input id="signupEmail" type="email" autocomplete="email" placeholder="voce@exemplo.com"></div>
 <div class="field"><label>NICKNAME</label><input id="signupNickname" autocomplete="username" maxlength="20" placeholder="Ex.: meu_nickname"></div>
 <div class="field"><label>SUA TAG EXCLUSIVA</label><input id="signupTag" maxlength="20" placeholder="Ex.: BRABO-J"></div>
-<div class="field"><label>SENHA (MÍNIMO 10 CARACTERES)</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="Crie uma senha forte"></div>
+<div class="field"><label>SENHA (MÍNIMO 8 CARACTERES)</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="Maiúsculas, minúsculas e números"></div>
 <button id="signupBtn" class="btn btn-primary" style="width:100%">Criar minha conta</button>
-<div class="notice">A TAG e o nickname precisam estar disponíveis. No cadastro por nickname, o login não exige e-mail, mas a recuperação de senha ainda não está disponível nessa modalidade. Guarde sua senha com segurança.</div>
+<div class="notice">Use uma senha com pelo menos 8 caracteres, letras maiúsculas, minúsculas e números. Limite automático de um cadastro por IP a cada 24 horas. Redes compartilhadas podem afetar mais de uma pessoa. No cadastro por nickname, ainda não há recuperação de senha.</div>
 </div>
 <div id="authMessage" class="notice hidden" role="status"></div></div></section>
 <section id="appView" class="layout hidden">
@@ -38,7 +38,7 @@
 <div class="content">
 <section id="feedView">
 <div class="panel checkin"><div class="checkrow"><div><div class="eyebrow" style="color:#315bd7">PRESENÇA DIÁRIA</div><h2 style="margin-top:5px">Seu check-in</h2><div class="sub">Marque presença e mantenha sua sequência.</div><div class="checkstats"><div class="metric"><b id="xpValue">0</b><span>XP TOTAL</span></div><div class="metric"><b id="levelValue">1</b><span>NÍVEL</span></div><div class="metric"><b id="streakValue">0</b><span>DIAS SEGUIDOS</span></div></div></div><button id="checkinBtn" class="btn btn-primary">✓ Fazer check-in · +10 XP</button></div><div id="checkinMessage" class="sub" style="margin-top:12px" aria-live="polite"></div><div class="xpbar"><span id="xpProgress" style="width:0%"></span></div><div id="xpCaption" class="muted" style="margin-top:6px">Progresso para o próximo nível</div></div>
-<div class="panel composer"><div class="panel-head"><div><h2>Compartilhe uma ideia</h2><div class="sub">Publicações somente em texto.</div></div><span class="muted">até 3.000 caracteres</span></div><textarea id="postBody" maxlength="3000" placeholder="O que você gostaria de compartilhar com a comunidade?"></textarea><div class="compose-foot"><span class="muted" id="charCount">0 / 3000</span><button id="publishBtn" class="btn btn-primary">Publicar</button></div></div>
+<div class="panel composer"><div class="panel-head"><div><h2>Compartilhe uma ideia</h2><div class="sub">Compartilhe textos e imagens (JPG, PNG, WEBP ou GIF até 5 MB).</div></div><span class="muted">até 3.000 caracteres</span></div><textarea id="postBody" maxlength="3000" placeholder="O que você gostaria de compartilhar com a comunidade?"></textarea><div class="compose-foot" style="flex-wrap:wrap"><label class="btn btn-light" for="postImage">＋ Adicionar imagem</label><input id="postImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden><span class="muted" id="charCount">0 / 3000</span><button id="publishBtn" class="btn btn-primary">Publicar</button></div><div id="imagePreview" class="hidden" style="margin-top:10px"><img id="imagePreviewImg" alt="Pré-visualização da imagem" style="max-width:100%;max-height:260px;object-fit:contain;border-radius:12px"><button id="removeImage" class="btn btn-light" type="button">Remover imagem</button></div><div id="publishMessage" class="notice hidden" role="status"></div></div>
 <div class="panel"><div class="panel-head"><div><h2>Publicações recentes</h2><div class="sub">Converse, acompanhe e conheça novas ideias.</div></div><button id="refreshFeed" class="btn btn-light">Atualizar</button></div><div id="feedList"><div class="empty">Carregando publicações…</div></div></div>
 </section>
 <section id="membersView" class="hidden"><div class="panel"><div class="panel-head"><div><h2>Conheça os membros</h2><div class="sub">Encontre pessoas e acompanhe seus perfis.</div></div></div><div id="memberList" class="members"><div class="empty">Carregando membros…</div></div></div></section>
@@ -61,6 +61,9 @@ function cleanNickname(v){return v.trim().toLowerCase()}
 function cleanTag(v){return v.trim().replace(/^@/,"")}
 function validNickname(v){return /^[a-z0-9_]{3,20}$/.test(v)}
 function validTag(v){return /^[a-zA-Z0-9_-]{3,20}$/.test(v)}
+function validPassword(v){return v.length>=8&&v.length<=72&&/[a-z]/.test(v)&&/[A-Z]/.test(v)&&/[0-9]/.test(v)}
+function passwordMessage(){return "Use uma senha de pelo menos 8 caracteres, com letras maiúsculas, minúsculas e números."}
+function oauthDraft(){try{return JSON.parse(localStorage.getItem("community_oauth_draft")||"null")}catch(_){return null}}
 function alias(n){return cleanNickname(n)+"@members.divulgacearavagas.com"}
 function initials(s){return (s||"EC").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()}
 function showAuth(){ $("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("logoutTop").classList.add("hidden")}
@@ -70,8 +73,11 @@ async function ensureProfile(){
  const {data,error}=await client.from("community_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
  if(error)throw error;
  if(data){currentProfile=data;return data}
- const nickname=String(currentUser.user_metadata?.community_nickname||currentUser.user_metadata?.nickname||((currentUser.email||"membro").split("@")[0])).toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,20)||"membro";
- const tag=String(currentUser.user_metadata?.community_tag||nickname).replace(/[^a-zA-Z0-9_-]/g,"").slice(0,20)||"MEMBRO";
+ const draft=oauthDraft();
+ const nickname=String(draft?.nickname||currentUser.user_metadata?.community_nickname||currentUser.user_metadata?.nickname||((currentUser.email||"membro").split("@")[0])).toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,20)||"membro";
+ const tag=String(draft?.tag||currentUser.user_metadata?.community_tag||nickname).replace(/[^a-zA-Z0-9_-]/g,"").slice(0,20)||"MEMBRO";
+ const [ncheck,tcheck]=await Promise.all([client.from("community_profiles").select("user_id").ilike("nickname",nickname).limit(1),client.from("community_profiles").select("user_id").ilike("tag",tag).limit(1)]);
+ if(ncheck.data?.length||tcheck.data?.length)throw new Error("O nickname ou TAG escolhidos já estão em uso. Tente novamente com outros dados.");
  const inserted=await client.from("community_profiles").insert({user_id:currentUser.id,nickname,tag,display_name:nickname}).select().single();
  if(inserted.error)throw inserted.error;currentProfile=inserted.data;return inserted.data;
 }
@@ -87,7 +93,7 @@ $("signupBtn").onclick=async()=>{
  clearMessage("authMessage");const mode=$("signupMode").value,nickname=cleanNickname($("signupNickname").value),tag=cleanTag($("signupTag").value),password=$("signupPassword").value,email=$("signupEmail").value.trim();
  if(!validNickname(nickname)){message("authMessage","Nickname: use de 3 a 20 caracteres, letras, números ou _.","error");return}
  if(!validTag(tag)){message("authMessage","TAG: use de 3 a 20 caracteres, letras, números, _ ou hífen.","error");return}
- if(password.length<10){message("authMessage","A senha precisa ter pelo menos 10 caracteres.","error");return}
+ if(!validPassword(password)){message("authMessage",passwordMessage(),"error");return}
  const [nickCheck,tagCheck]=await Promise.all([
   client.from("community_profiles").select("user_id").ilike("nickname",nickname).limit(1),
   client.from("community_profiles").select("user_id").ilike("tag",tag).limit(1)
@@ -99,11 +105,11 @@ $("signupBtn").onclick=async()=>{
  try{
   if(mode==="email"){
    if(!email){throw new Error("Informe seu e-mail.")}
-   const {data,error}=await client.auth.signUp({email,password,options:{data:{community_nickname:nickname,community_tag:tag}}});if(error)throw error;
-   if(data.session){currentUser=data.user;const p=await client.from("community_profiles").insert({user_id:data.user.id,nickname,tag,display_name:nickname});if(p.error)throw p.error;await afterLogin()}
-   else message("authMessage","Cadastro iniciado! Verifique seu e-mail para confirmar a conta e depois entre na Comunidade.","success");
+   const response=await fetch(URL+"/functions/v1/community-nickname-signup",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY},body:JSON.stringify({mode:"email",email,nickname,tag,password})});
+   const result=await response.json();if(!response.ok)throw new Error(result.error||"Não foi possível criar a conta.");
+   message("authMessage","Cadastro recebido! Verifique seu e-mail para confirmar a conta. O limite de um cadastro por IP a cada 24 horas está ativo.","success");
   }else{
-   const response=await fetch(URL+"/functions/v1/community-nickname-signup",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY},body:JSON.stringify({nickname,tag,password})});
+   const response=await fetch(URL+"/functions/v1/community-nickname-signup",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY},body:JSON.stringify({mode:"nickname",nickname,tag,password})});
    const result=await response.json();if(!response.ok)throw new Error(result.error||"Não foi possível criar a conta.");
    const {data,error}=await client.auth.signInWithPassword({email:alias(nickname),password});if(error)throw error;
    const p=await client.from("community_profiles").insert({user_id:data.user.id,nickname,tag,display_name:nickname});if(p.error)throw p.error;
@@ -121,11 +127,25 @@ $("loginBtn").onclick=async()=>{
  finally{$("loginBtn").disabled=false;$("loginBtn").textContent="Entrar"}
 };
 $("logoutTop").onclick=async()=>{await client.auth.signOut();currentUser=null;currentProfile=null;showAuth()};
+async function googleAuth(isSignup){
+ clearMessage("authMessage");
+ if(isSignup){
+  const nickname=cleanNickname($("signupNickname").value),tag=cleanTag($("signupTag").value);
+  if(!validNickname(nickname)||!validTag(tag)){message("authMessage","Antes de continuar com Google, escolha um nickname e uma TAG válidos.","error");return}
+  const [n,t]=await Promise.all([client.from("community_profiles").select("user_id").ilike("nickname",nickname).limit(1),client.from("community_profiles").select("user_id").ilike("tag",tag).limit(1)]);
+  if(n.data?.length||t.data?.length){message("authMessage","Esse nickname ou TAG já está em uso.","error");return}
+  localStorage.setItem("community_oauth_draft",JSON.stringify({nickname,tag}));
+ }else localStorage.removeItem("community_oauth_draft");
+ const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://ojorgesantos.github.io/comunidade/"}});
+ if(error)message("authMessage","O acesso com Google ainda precisa ser ativado no Supabase. "+error.message,"error");
+}
+$("googleLoginBtn").onclick=()=>googleAuth(false);
+$("googleSignupBtn").onclick=()=>googleAuth(true);
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
 $("postBody").oninput=()=>{$("charCount").textContent=$("postBody").value.length+" / 3000"};
 async function refreshFeed(){
  const box=$("feedList");box.innerHTML='<div class="empty">Carregando publicações…</div>';
- const {data:posts,error}=await client.from("community_posts").select("id,author_id,body,created_at").eq("is_hidden",false).order("created_at",{ascending:false}).limit(40);
+ const {data:posts,error}=await client.from("community_posts").select("id,author_id,body,image_path,created_at").eq("is_hidden",false).order("created_at",{ascending:false}).limit(40);
  if(error){box.innerHTML='<div class="empty">Não foi possível carregar o feed.</div>';return}
  if(!posts.length){box.innerHTML='<div class="empty">Ainda não há publicações. Seja o primeiro a compartilhar uma ideia!</div>';return}
  const ids=[...new Set(posts.map(p=>p.author_id))],{data:profiles}=await client.from("community_profiles").select("user_id,nickname,tag,level").in("user_id",ids);
@@ -136,14 +156,24 @@ async function refreshFeed(){
   const p=pmap.get(post.author_id)||{nickname:"membro",tag:"MEMBRO",level:1},liked=(lmap.get(post.id)||[]).includes(currentUser.id),count=(lmap.get(post.id)||[]).length,article=document.createElement("article");article.className="post";
   const head=document.createElement("div");head.className="post-head";const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=initials(p.nickname);
   const info=document.createElement("div");info.innerHTML='<div class="post-author"></div><div class="post-date"></div>';info.children[0].textContent=p.nickname;const tag=document.createElement("span");tag.className="tag";tag.textContent="@"+p.tag;info.children[0].appendChild(tag);info.children[1].textContent=new Date(post.created_at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
-  head.append(avatar,info);const body=document.createElement("div");body.className="post-body";body.textContent=post.body;
+  head.append(avatar,info);const body=document.createElement("div");body.className="post-body";body.textContent=post.body||"";
   const actions=document.createElement("div");actions.className="post-actions";const like=document.createElement("button");like.className=liked?"liked":"";like.textContent=(liked?"♥":"♡")+" Curtir · "+count;like.onclick=async()=>{like.disabled=true;if(liked)await client.from("community_likes").delete().eq("post_id",post.id).eq("user_id",currentUser.id);else await client.from("community_likes").insert({post_id:post.id,user_id:currentUser.id});await refreshFeed()};const commentToggle=document.createElement("button");commentToggle.textContent="Comentar";const commentPanel=document.createElement("div");commentPanel.className="comment-panel hidden";const commentList=document.createElement("div");const commentForm=document.createElement("div");commentForm.className="comment-form";const commentInput=document.createElement("input");commentInput.maxLength=1500;commentInput.placeholder="Escreva um comentário…";const commentSend=document.createElement("button");commentSend.className="btn btn-primary";commentSend.textContent="Enviar";commentForm.append(commentInput,commentSend);commentPanel.append(commentList,commentForm);
   async function loadComments(){commentList.innerHTML='<div class="muted">Carregando comentários…</div>';const {data:cs,error}=await client.from("community_comments").select("id,author_id,body,created_at").eq("post_id",post.id).eq("is_hidden",false).order("created_at",{ascending:true}).limit(40);if(error){commentList.textContent="Não foi possível carregar os comentários.";return}if(!cs.length){commentList.innerHTML='<div class="muted">Seja o primeiro a comentar.</div>';return}const cids=[...new Set(cs.map(c=>c.author_id))];const {data:cp}=await client.from("community_profiles").select("user_id,nickname,tag").in("user_id",cids);const cmap=new Map((cp||[]).map(x=>[x.user_id,x]));commentList.innerHTML="";cs.forEach(c=>{const item=document.createElement("div");item.className="comment-item";const who=document.createElement("b");who.textContent=(cmap.get(c.author_id)||{nickname:"membro"}).nickname;const txt=document.createElement("span");txt.textContent=c.body;item.append(who,txt);commentList.append(item)})}
   commentToggle.onclick=()=>{commentPanel.classList.toggle("hidden");if(!commentPanel.classList.contains("hidden"))loadComments()};commentSend.onclick=async()=>{const text=commentInput.value.trim();if(!text)return;commentSend.disabled=true;const {error}=await client.from("community_comments").insert({post_id:post.id,author_id:currentUser.id,body:text});commentSend.disabled=false;if(error){alert("Não foi possível comentar. "+error.message);return}commentInput.value="";await loadComments()};
-  actions.append(like,commentToggle);article.append(head,body,actions,commentPanel);box.append(article);
+  actions.append(like,commentToggle);article.append(head,body);if(post.image_path){const image=document.createElement("img");image.src=client.storage.from("community-posts").getPublicUrl(post.image_path).data.publicUrl;image.alt="Imagem publicada por "+p.nickname;image.loading="lazy";image.style.cssText="display:block;max-width:100%;max-height:560px;object-fit:contain;border-radius:14px;margin:8px 0 12px";article.append(image)}article.append(actions,commentPanel);box.append(article);
  });
 }
-$("publishBtn").onclick=async()=>{const body=$("postBody").value.trim();if(!body)return; if(body.length>3000)return; $("publishBtn").disabled=true;const {error}=await client.from("community_posts").insert({author_id:currentUser.id,body});$("publishBtn").disabled=false;if(error){alert("Não foi possível publicar. "+error.message);return}$("postBody").value="";$("charCount").textContent="0 / 3000";await refreshFeed()};
+let selectedImage=null;
+$("postImage").onchange=()=>{const file=$("postImage").files?.[0];selectedImage=file||null;if(!file){$("imagePreview").classList.add("hidden");return}if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>5*1024*1024){selectedImage=null;$("postImage").value="";$("imagePreview").classList.add("hidden");message("publishMessage","Escolha JPG, PNG, WEBP ou GIF com até 5 MB.","error");return}$("imagePreviewImg").src=URL.createObjectURL(file);$("imagePreview").classList.remove("hidden");clearMessage("publishMessage")};
+$("removeImage").onclick=()=>{selectedImage=null;$("postImage").value="";$("imagePreview").classList.add("hidden");$("imagePreviewImg").removeAttribute("src")};
+$("publishBtn").onclick=async()=>{const body=$("postBody").value.trim();if(!body&&!selectedImage)return;if(body.length>3000)return;$("publishBtn").disabled=true;$("publishBtn").textContent="Publicando…";clearMessage("publishMessage");let image_path=null;
+ try{
+  if(selectedImage){const ext=selectedImage.type==="image/jpeg"?"jpg":selectedImage.type.split("/")[1];image_path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;const {error:uploadError}=await client.storage.from("community-posts").upload(image_path,selectedImage,{contentType:selectedImage.type,upsert:false,cacheControl:"3600"});if(uploadError)throw uploadError}
+  const {error}=await client.from("community_posts").insert({author_id:currentUser.id,body,image_path});if(error)throw error;
+  $("postBody").value="";$("charCount").textContent="0 / 3000";selectedImage=null;$("postImage").value="";$("imagePreview").classList.add("hidden");message("publishMessage","Publicação enviada com sucesso.","success");await refreshFeed();
+ }catch(e){message("publishMessage",e.message||"Não foi possível publicar. Verifique a imagem e tente novamente.","error")}
+ finally{$("publishBtn").disabled=false;$("publishBtn").textContent="Publicar"}
+};
 $("refreshFeed").onclick=refreshFeed;
 $("refreshChats").onclick=loadChats;
 $("closeChat").onclick=async()=>{if(activeChannel){await client.removeChannel(activeChannel);activeChannel=null}activeConversation=null;$("chatPanel").classList.add("hidden");loadChats()};
