@@ -148,7 +148,7 @@ function passwordMessage(){return "A senha precisa ter pelo menos 8 caracteres."
 function oauthDraft(){try{return JSON.parse(localStorage.getItem("community_oauth_draft")||"null")}catch(_){return null}}
 function alias(n){return cleanNickname(n)+"@members.divulgacearavagas.com"}
 function initials(s){return (s||"EC").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()}
-function showAuth(){ $("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("logoutTop").classList.add("hidden")}
+function showAuth(){ $("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("logoutTop").classList.add("hidden");$("walletPill").classList.add("hidden")}
 function isCommunityAdmin(){return currentUser?.app_metadata?.role==="community_admin"||currentUser?.id==="4a9d422f-0dfc-4674-a392-7f6779808e34"}
 function showApp(){ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutTop").classList.remove("hidden");$("walletPill").classList.remove("hidden");$("adminNav").classList.toggle("hidden",!isCommunityAdmin())}
 function setView(next){view=next;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===next));["feed","checkin","members","messages","profile","store","admin"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==next));if(next==="checkin")loadCheckin();if(next==="members")loadMembers();if(next==="messages")loadChats();if(next==="profile")renderProfile();if(next==="store")loadStore();if(next==="admin"&&isCommunityAdmin()){loadAdminReports();loadAdminMembers()}}
