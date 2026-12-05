@@ -136,7 +136,7 @@ const URL="https://zhadzgjghuruflobevrp.supabase.co";
 const KEY="sb_publishable_XzPbCAvEnG1TeR4cOeYKOA_r26onemx";
 const client=supabase.createClient(URL,KEY);
 const $=id=>document.getElementById(id);
-let currentUser=null,currentProfile=null,view="feed",activeConversation=null,activeOtherUser=null,activeChannel=null;
+let currentUser=null,currentProfile=null,view="feed",activeConversation=null,activeOtherUser=null,activeChannel=null,currentCosmetics={};
 function message(id,text,type){const el=$(id);el.textContent=text;el.className="notice "+(type||"");el.classList.remove("hidden")}
 function clearMessage(id){$(id).classList.add("hidden")}
 function cleanNickname(v){return v.trim().toLowerCase()}
@@ -150,8 +150,8 @@ function alias(n){return cleanNickname(n)+"@members.divulgacearavagas.com"}
 function initials(s){return (s||"EC").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()}
 function showAuth(){ $("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("logoutTop").classList.add("hidden")}
 function isCommunityAdmin(){return currentUser?.app_metadata?.role==="community_admin"||currentUser?.id==="4a9d422f-0dfc-4674-a392-7f6779808e34"}
-function showApp(){ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutTop").classList.remove("hidden");$("adminNav").classList.toggle("hidden",!isCommunityAdmin())}
-function setView(next){view=next;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===next));["feed","checkin","members","messages","profile","admin"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==next));if(next==="checkin")loadCheckin();if(next==="members")loadMembers();if(next==="messages")loadChats();if(next==="profile")renderProfile();if(next==="admin"){loadAdminReports();loadAdminMembers()}}
+function showApp(){ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutTop").classList.remove("hidden");$("walletPill").classList.remove("hidden");$("adminNav").classList.toggle("hidden",!isCommunityAdmin())}
+function setView(next){view=next;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===next));["feed","checkin","members","messages","profile","store","admin"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==next));if(next==="checkin")loadCheckin();if(next==="members")loadMembers();if(next==="messages")loadChats();if(next==="profile")renderProfile();if(next==="store")loadStore();if(next==="admin"&&isCommunityAdmin()){loadAdminReports();loadAdminMembers()}}
 async function ensureProfile(){
  const {data,error}=await client.from("community_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
  if(error)throw error;
@@ -167,7 +167,7 @@ async function ensureProfile(){
 }
 async function afterLogin(){
  await client.auth.refreshSession();const {data:{user}}=await client.auth.getUser();currentUser=user;if(!user){showAuth();return}
- try{await ensureProfile();showApp();setView("feed");await refreshFeed();await loadCheckin()}catch(e){console.error(e);showAuth();message("authMessage","Sua sessão foi criada, mas não foi possível preparar seu perfil: "+e.message,"error")}
+ try{await ensureProfile();showApp();setView("feed");await Promise.all([refreshFeed(),loadCheckin(),loadWallet(),loadCosmetics()])}catch(e){console.error(e);showAuth();message("authMessage","Sua sessão foi criada, mas não foi possível preparar seu perfil: "+e.message,"error")}
 }
 $("tabLogin").onclick=()=>{$("tabLogin").classList.add("active");$("tabSignup").classList.remove("active");$("loginForm").classList.remove("hidden");$("signupForm").classList.add("hidden");clearMessage("authMessage")};
 $("tabSignup").onclick=()=>{$("tabSignup").classList.add("active");$("tabLogin").classList.remove("active");$("signupForm").classList.remove("hidden");$("loginForm").classList.add("hidden");clearMessage("authMessage")};
@@ -370,12 +370,48 @@ async function openChat(conversationId,otherId){
 async function loadMessages(){
  if(!activeConversation)return;const box=$("chatMessages");const {data,error}=await client.from("community_messages").select("id,sender_id,body,created_at").eq("conversation_id",activeConversation).order("created_at",{ascending:true}).limit(100);
  if(error){box.textContent="Não foi possível carregar as mensagens.";return}box.innerHTML="";
- (data||[]).forEach(m=>{const item=document.createElement("div");item.style.cssText="max-width:82%;margin:7px 0;padding:10px 12px;border-radius:13px;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;"+(m.sender_id===currentUser.id?"margin-left:auto;background:#eaf0ff;color:#263e8b":"margin-right:auto;background:#f1f4f9;color:#27334a");item.textContent=m.body;box.append(item)});box.scrollTop=box.scrollHeight;
+ (data||[]).forEach(m=>{const item=document.createElement("div");item.className="chat-bubble "+(m.sender_id===currentUser.id?"mine":"theirs")+(m.sender_id===currentUser.id&&currentCosmetics.bubble?" bubble-"+currentCosmetics.bubble:"");item.textContent=m.body;box.append(item)});box.scrollTop=box.scrollHeight;
  const ids=(data||[]).filter(m=>m.sender_id!==currentUser.id&&!m.read_at).map(m=>m.id);if(ids.length)await client.from("community_messages").update({read_at:new Date().toISOString()}).in("id",ids);
 }
 $("sendMessage").onclick=async()=>{const body=$("chatInput").value.trim();if(!body||!activeConversation)return;$("sendMessage").disabled=true;const {error}=await client.from("community_messages").insert({conversation_id:activeConversation,sender_id:currentUser.id,body});$("sendMessage").disabled=false;if(error){alert("Não foi possível enviar. "+error.message);return}$("chatInput").value="";await loadMessages()};
 $("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("sendMessage").click()}});
 
+async function loadWallet(){
+ const {data,error}=await client.rpc("community_wallet_get");if(error){console.warn("Wallet",error.message);return}
+ const balance=data?.[0]?.coin_balance??data?.coin_balance??0;$("coinBalance").textContent=balance;$("storeCoinBalance").textContent=balance;
+}
+async function loadCosmetics(){
+ const {data,error}=await client.from("community_user_items").select("item_id,equipped,community_store_items(category,style_key,name)").eq("user_id",currentUser.id).eq("equipped",true);
+ if(error){console.warn("Cosmetics",error.message);return}currentCosmetics={};
+ (data||[]).forEach(row=>{const item=row.community_store_items;if(item)currentCosmetics[item.category]=item.style_key});
+ if($("profileInitial"))$("profileInitial").className="profile-avatar"+(currentCosmetics.frame?" frame-"+currentCosmetics.frame:"");
+}
+async function loadStore(){
+ await Promise.all([loadWallet(),loadCosmetics()]);
+ const [{data:items,error},{data:owned}] = await Promise.all([
+  client.from("community_store_items").select("id,name,description,category,price,style_key").eq("active",true).order("sort_order"),
+  client.from("community_user_items").select("item_id,equipped").eq("user_id",currentUser.id)
+ ]);
+ const grid=$("storeGrid");grid.innerHTML="";
+ if(error){grid.textContent="Não foi possível carregar a loja: "+error.message;return}
+ const inventory=new Map((owned||[]).map(x=>[x.item_id,x.equipped]));
+ (items||[]).forEach(item=>{
+  const card=document.createElement("article");card.className="store-item";
+  const preview=document.createElement("div");preview.className="store-preview";
+  if(item.category==="frame"){const sample=document.createElement("span");sample.className="profile-avatar frame-"+item.style_key;sample.textContent="CC";preview.append(sample)}
+  else if(item.category==="bubble"){const sample=document.createElement("div");sample.className="chat-bubble mine bubble-"+item.style_key;sample.textContent="Olá, Ceará!";preview.append(sample)}
+  else preview.textContent=item.category==="badge"?"✦":"◈";
+  const title=document.createElement("h3");title.textContent=item.name;const desc=document.createElement("p");desc.textContent=item.description;
+  const foot=document.createElement("div");foot.className="store-item-foot";const price=document.createElement("strong");price.textContent="✦ "+item.price+" moedas";
+  const btn=document.createElement("button");btn.className="btn "+(inventory.has(item.id)?"btn-light":"btn-primary");
+  const equipped=inventory.get(item.id)===true;btn.textContent=equipped?"Em uso":inventory.has(item.id)?"Equipar":"Comprar";btn.disabled=equipped;
+  btn.onclick=async()=>{btn.disabled=true;if(inventory.has(item.id)){const {error:e}=await client.rpc("community_store_equip",{p_item_id:item.id});if(e){alert(e.message);btn.disabled=false;return}}else{const {data:d,error:e}=await client.rpc("community_store_purchase",{p_item_id:item.id});const result=Array.isArray(d)?d[0]:d;if(e||!result?.success){alert(e?.message||result?.message||"Não foi possível comprar.");btn.disabled=false;return}}await loadStore();await renderProfile();await loadWallet();await loadCosmetics()};
+  foot.append(price,btn);card.append(preview,title,desc,foot);grid.append(card);
+ });
+ if(!items?.length)grid.innerHTML='<div class="empty">A loja está sendo abastecida.</div>';
+}
+$("storeCheckinLink").onclick=()=>setView("checkin");
+$("addProfileTag").onclick=async()=>{const tag=$("newProfileTag").value.trim();if(!tag)return;const {error}=await client.rpc("community_profile_tag_add",{p_tag:tag});if(error){$("profileMessage").textContent=error.message;return}$("newProfileTag").value="";$("profileMessage").textContent="TAG adicionada ao seu perfil.";await renderProfile()};
 async function loadCheckin(){
  const {data:p}=await client.from("community_profiles").select("xp_total,level,current_streak,last_checkin_date").eq("user_id",currentUser.id).single();if(!p)return;
  $("xpValue").textContent=p.xp_total;$("levelValue").textContent=p.level;$("streakValue").textContent=p.current_streak;
@@ -384,7 +420,7 @@ async function loadCheckin(){
  const {data:check}=await client.from("community_checkins").select("id").eq("user_id",currentUser.id).eq("checkin_date",today).maybeSingle();
  $("checkinBtn").disabled=!!check;$("checkinBtn").textContent=check?"✓ Presença confirmada":"✓ Fazer check-in · +10 XP";$("checkinMessage").textContent=check?"Sua presença de hoje já está registrada.": "Você ainda pode marcar sua presença de hoje.";
 }
-$("checkinBtn").onclick=async()=>{$("checkinBtn").disabled=true;$("checkinBtn").textContent="Registrando…";const {data,error}=await client.rpc("community_do_checkin");if(error){$("checkinMessage").textContent=error.message;$("checkinBtn").disabled=false;$("checkinBtn").textContent="Tentar novamente";return}await loadCheckin();$("checkinMessage").textContent=data.success?"Check-in confirmado! +10 XP. Sua sequência foi atualizada.": "Você já fez check-in hoje. Volte amanhã.";};
+$("checkinBtn").onclick=async()=>{$("checkinBtn").disabled=true;$("checkinBtn").textContent="Registrando…";const {data,error}=await client.rpc("community_do_checkin");if(error){$("checkinMessage").textContent=error.message;$("checkinBtn").disabled=false;$("checkinBtn").textContent="Tentar novamente";return}await loadCheckin();await loadWallet();$("checkinMessage").textContent=data.success?"Check-in confirmado! +10 XP e +5 moedas. Sua sequência foi atualizada.": "Você já fez check-in hoje. Volte amanhã.";};
 async function loadMembers(){
  const box=$("memberList");box.innerHTML='<div class="empty">Carregando membros…</div>';
  const {data,error}=await client.from("community_profiles").select("user_id,nickname,tag,level,xp_total,bio").order("created_at",{ascending:false}).limit(60);
@@ -393,7 +429,28 @@ async function loadMembers(){
  data.filter(p=>p.user_id!==currentUser.id).forEach(p=>{const card=document.createElement("div");card.className="member";const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=initials(p.nickname);const info=document.createElement("div");info.className="member-info";const name=document.createElement("b");name.textContent=p.nickname;const small=document.createElement("small");small.textContent="@"+p.tag+" · Nível "+p.level;info.append(name,small);const btn=document.createElement("button");btn.className="btn "+(followed.has(p.user_id)?"btn-light":"btn-primary");btn.textContent=followed.has(p.user_id)?"Seguindo":"Seguir";btn.onclick=async()=>{btn.disabled=true;if(followed.has(p.user_id))await client.from("community_follows").delete().eq("follower_id",currentUser.id).eq("followed_id",p.user_id);else await client.from("community_follows").insert({follower_id:currentUser.id,followed_id:p.user_id});await loadMembers()};const messageBtn=document.createElement("button");messageBtn.className="btn btn-light";messageBtn.textContent="Mensagem";messageBtn.onclick=()=>startChat(p.user_id);card.append(avatar,info,btn,messageBtn);box.append(card)});
  if(!data.length)box.innerHTML='<div class="empty">Ainda não há membros cadastrados.</div>';
 }
-async function renderProfile(){const p=currentProfile;if(!p)return;$("profileInitial").textContent=initials(p.display_name||p.nickname);$("profileName").textContent=p.display_name||p.nickname;$("profileTag").textContent="@"+p.tag;$("editDisplayName").value=p.display_name||"";$("editTag").value=p.tag;$("editBio").value=p.bio||"";const [followers,following,posts]=await Promise.all([client.from("community_follows").select("follower_id",{count:"exact",head:true}).eq("followed_id",currentUser.id),client.from("community_follows").select("followed_id",{count:"exact",head:true}).eq("follower_id",currentUser.id),client.from("community_posts").select("id,body,created_at").eq("author_id",currentUser.id).eq("is_hidden",false).order("created_at",{ascending:false}).limit(20)]);$("profileStats").textContent=(followers.count||0)+" seguidores · "+(following.count||0)+" seguindo · Nível "+p.level+" · "+p.xp_total+" XP";const mural=$("profileMural");mural.innerHTML="";if(posts.error||!posts.data?.length){mural.innerHTML='<div class="empty">Seu mural ainda está vazio. Faça sua primeira publicação no Início.</div>';return}posts.data.forEach(post=>{const item=document.createElement("div");item.className="post";const body=document.createElement("div");body.className="post-body";body.textContent=post.body;const date=document.createElement("div");date.className="post-date";date.textContent=new Date(post.created_at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});item.append(body,date);mural.append(item)})}
+async function renderProfile(){
+ const p=currentProfile;if(!p)return;
+ $("profileInitial").textContent=initials(p.display_name||p.nickname);
+ $("profileInitial").className="profile-avatar"+(currentCosmetics.frame?" frame-"+currentCosmetics.frame:"");
+ $("profileName").textContent=p.display_name||p.nickname;$("profileTag").textContent="@"+p.tag;
+ $("editDisplayName").value=p.display_name||"";$("editTag").value=p.tag;$("editBio").value=p.bio||"";
+ const [followers,following,posts,tags]=await Promise.all([
+  client.from("community_follows").select("follower_id",{count:"exact",head:true}).eq("followed_id",currentUser.id),
+  client.from("community_follows").select("followed_id",{count:"exact",head:true}).eq("follower_id",currentUser.id),
+  client.from("community_posts").select("id,body,image_path,created_at").eq("author_id",currentUser.id).eq("is_hidden",false).order("created_at",{ascending:false}).limit(20),
+  client.from("community_profile_tags").select("tag").eq("user_id",currentUser.id).order("created_at",{ascending:true})
+ ]);
+ $("profileStats").textContent=(followers.count||0)+" seguidores · "+(following.count||0)+" seguindo · Nível "+p.level+" · "+p.xp_total+" XP";
+ const chips=$("profileTagChips");chips.innerHTML="";
+ (tags.data||[]).forEach(t=>{const chip=document.createElement("span");chip.className="tag-chip";chip.textContent="#"+t.tag;chips.append(chip)});
+ const cosmetics=$("profileCosmetics");cosmetics.innerHTML="";
+ if(currentCosmetics.frame){const el=document.createElement("span");el.textContent="Moldura equipada";cosmetics.append(el)}
+ if(currentCosmetics.bubble){const el=document.createElement("span");el.textContent="Balão personalizado";cosmetics.append(el)}
+ const mural=$("profileMural");mural.innerHTML="";
+ if(posts.error||!posts.data?.length){mural.innerHTML='<div class="empty">Seu mural ainda está vazio. Faça sua primeira publicação no Início.</div>';return}
+ posts.data.forEach(post=>{const item=document.createElement("div");item.className="post";const body=document.createElement("div");body.className="post-body";body.textContent=post.body||"Momento compartilhado";item.append(body);if(post.image_path){const img=document.createElement("img");img.src=client.storage.from("community-posts").getPublicUrl(post.image_path).data.publicUrl;img.alt="Imagem publicada no mural";img.loading="lazy";img.style.cssText="max-width:100%;max-height:260px;border-radius:14px;object-fit:cover";item.append(img)}const date=document.createElement("div");date.className="post-date";date.textContent=new Date(post.created_at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});item.append(date);mural.append(item)})
+}
 $("saveProfile").onclick=async()=>{const tag=cleanTag($("editTag").value);if(!validTag(tag)){$("profileMessage").textContent="A TAG precisa ter 3 a 20 caracteres e usar letras, números, _ ou hífen.";return}const patch={display_name:$("editDisplayName").value.trim().slice(0,40),tag,bio:$("editBio").value.trim().slice(0,180),updated_at:new Date().toISOString()};const {data,error}=await client.from("community_profiles").update(patch).eq("user_id",currentUser.id).select().single();$("profileMessage").textContent=error?(error.code==="23505"?"Essa TAG já está sendo usada. Escolha outra.":error.message):"Perfil atualizado.";if(data){currentProfile=data;renderProfile()}};
 client.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session){currentUser=null;currentProfile=null;showAuth()}});
 client.auth.getSession().then(({data})=>{if(data.session)afterLogin();else showAuth()});
