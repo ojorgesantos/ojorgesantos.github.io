@@ -91,6 +91,7 @@ body{background:#f4f5fc;color:#202746;font-family:Inter,ui-sans-serif,system-ui,
 .profile-tags-area{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:15px 0;margin:18px 0}.profile-tags-area>b{font-size:11px}.tag-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.tag-chip{background:#f2f5ff;color:#4157bd}.tag-add{display:flex;gap:7px}.tag-add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:11px}
 .chat-bubble{max-width:82%;margin:7px 0;padding:11px 14px;border-radius:18px;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 3px 10px #17234b0a}.chat-bubble.mine{margin-left:auto;border-bottom-right-radius:5px;background:#eaf0ff;color:#263e8b}.chat-bubble.theirs{margin-right:auto;border-bottom-left-radius:5px;background:#f1f4f9;color:#27334a}
 .chat-bubble.bubble-ocean.mine{background:linear-gradient(135deg,#d8f2ff,#c9e4ff);color:#14517c}.chat-bubble.bubble-rose.mine{background:linear-gradient(135deg,#ffe5ef,#ffd4e5);color:#8c315a}.chat-bubble.bubble-night.mine{background:linear-gradient(135deg,#29345f,#3d4d82);color:#fff}
+.profile-badge{background:linear-gradient(120deg,#fff0c2,#f8d978);color:#765100;border-radius:999px;padding:5px 9px;font-size:9px;font-weight:950}.theme-lavender .profile-cover{background:radial-gradient(circle at 75% 25%,#e0b9ff,transparent 35%),linear-gradient(110deg,#56377f,#a17bd5)}
 @media(max-width:760px){.store-grid{grid-template-columns:1fr}.wallet-pill{padding:8px 10px}.hero-pills span{font-size:9px}.profile-cover{height:92px}.tag-add{flex-direction:column}.tag-add .btn{width:100%}}</style>
 </head>
 <body>
@@ -447,6 +448,8 @@ async function renderProfile(){
  const cosmetics=$("profileCosmetics");cosmetics.innerHTML="";
  if(currentCosmetics.frame){const el=document.createElement("span");el.textContent="Moldura equipada";cosmetics.append(el)}
  if(currentCosmetics.bubble){const el=document.createElement("span");el.textContent="Balão personalizado";cosmetics.append(el)}
+ if(currentCosmetics.badge){const el=document.createElement("span");el.className="profile-badge";el.textContent="✦ Criador";cosmetics.append(el)}
+ $("profileView").classList.toggle("theme-lavender",currentCosmetics.profile_theme==="lavender");
  const mural=$("profileMural");mural.innerHTML="";
  if(posts.error||!posts.data?.length){mural.innerHTML='<div class="empty">Seu mural ainda está vazio. Faça sua primeira publicação no Início.</div>';return}
  posts.data.forEach(post=>{const item=document.createElement("div");item.className="post";const body=document.createElement("div");body.className="post-body";body.textContent=post.body||"Momento compartilhado";item.append(body);if(post.image_path){const img=document.createElement("img");img.src=client.storage.from("community-posts").getPublicUrl(post.image_path).data.publicUrl;img.alt="Imagem publicada no mural";img.loading="lazy";img.style.cssText="max-width:100%;max-height:260px;border-radius:14px;object-fit:cover";item.append(img)}const date=document.createElement("div");date.className="post-date";date.textContent=new Date(post.created_at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});item.append(date);mural.append(item)})
