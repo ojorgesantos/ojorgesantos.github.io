@@ -115,7 +115,7 @@ body{background:#f4f5fc;color:#202746;font-family:Inter,ui-sans-serif,system-ui,
 <section id="membersView" class="hidden"><div class="panel"><div class="panel-head"><div><h2>Conheça os membros</h2><div class="sub">Encontre pessoas e acompanhe seus perfis.</div></div></div><div id="memberList" class="members"><div class="empty">Carregando membros…</div></div></div></section>
 <section id="messagesView" class="hidden"><div class="panel"><div class="panel-head"><div><h2>Conversas privadas</h2><div class="sub">Mensagens individuais entre dois membros.</div></div><button id="refreshChats" class="btn btn-light">Atualizar</button></div><div id="chatList"><div class="empty">Carregando conversas…</div></div></div><div id="chatPanel" class="panel hidden"><div class="panel-head"><div><h2 id="chatTitle">Conversa</h2><div class="sub">Chat privado individual</div></div><button id="closeChat" class="btn btn-light">Voltar</button></div><div id="chatMessages" style="max-height:420px;overflow:auto;padding:8px 0"></div><div class="comment-form"><input id="chatInput" maxlength="5000" placeholder="Escreva uma mensagem…"><button id="sendMessage" class="btn btn-primary">Enviar</button></div></div></section>
 <section id="profileView" class="hidden"><div class="panel"><div class="panel-head"><div><h2>Meu perfil</h2><div class="sub">Sua identidade dentro da Comunidade.</div></div></div><div class="profile-top"><div class="profile-avatar" id="profileInitial">EC</div><div><div class="profile-name" id="profileName">Membro</div><div class="profile-tag" id="profileTag">@TAG</div><div class="muted" id="profileStats"></div></div></div><div class="field"><label>NOME DE EXIBIÇÃO</label><input id="editDisplayName" maxlength="40"></div><div class="field"><label>SUA TAG</label><input id="editTag" maxlength="20"></div><div class="field"><label>BIOGRAFIA</label><input id="editBio" maxlength="180" placeholder="Conte um pouco sobre você"></div><button id="saveProfile" class="btn btn-primary">Salvar perfil</button><div id="profileMessage" class="sub"></div><div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px"><h2 style="font-size:14px;margin:0 0 12px">Meu mural</h2><div id="profileMural"><div class="empty">Carregando publicações…</div></div></div></div></section>
-<section id="adminView" class="hidden"><div class="panel"><div class="panel-head"><div><h2>Painel de moderação</h2><div class="sub">Analise denúncias e oculte publicações ou comentários que violem as regras.</div></div><button id="refreshReports" class="btn btn-light">Atualizar</button></div><div id="adminReports"><div class="empty">Carregando denúncias…</div></div><div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px"><h2 style="font-size:14px;margin:0 0 12px">Publicações recentes para revisão</h2><div id="adminPosts"><div class="empty">Carregando publicações…</div></div></div></div></section>
+<section id="adminView" class="hidden"><div class="panel"><div class="panel-head"><div><h2>Painel de moderação</h2><div class="sub">Analise denúncias e oculte publicações ou comentários que violem as regras.</div></div><button id="refreshReports" class="btn btn-light">Atualizar</button></div><div id="adminReports"><div class="empty">Carregando denúncias…</div></div><div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px"><h2 style="font-size:14px;margin:0 0 5px">Gerenciar membros</h2><div class="sub">Aplique suspensão temporária, banimento ou restaure o acesso. Toda ação exige justificativa e fica registrada.</div><div id="adminMembers"><div class="empty">Carregando membros…</div></div></div><div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px"><h2 style="font-size:14px;margin:0 0 12px">Publicações recentes para revisão</h2><div id="adminPosts"><div class="empty">Carregando publicações…</div></div></div></div></section>
 </div></section>
 <div class="footer">Divulga Ceará & Empregos · Comunidade independente</div>
 </main>
@@ -141,7 +141,7 @@ function initials(s){return (s||"EC").trim().split(/\s+/).slice(0,2).map(x=>x[0]
 function showAuth(){ $("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("logoutTop").classList.add("hidden")}
 function isCommunityAdmin(){return currentUser?.app_metadata?.role==="community_admin"||currentUser?.id==="4a9d422f-0dfc-4674-a392-7f6779808e34"}
 function showApp(){ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutTop").classList.remove("hidden");$("adminNav").classList.toggle("hidden",!isCommunityAdmin())}
-function setView(next){view=next;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===next));["feed","checkin","members","messages","profile","admin"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==next));if(next==="checkin")loadCheckin();if(next==="members")loadMembers();if(next==="messages")loadChats();if(next==="profile")renderProfile();if(next==="admin")loadAdminReports()}
+function setView(next){view=next;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===next));["feed","checkin","members","messages","profile","admin"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==next));if(next==="checkin")loadCheckin();if(next==="members")loadMembers();if(next==="messages")loadChats();if(next==="profile")renderProfile();if(next==="admin"){loadAdminReports();loadAdminMembers()}}
 async function ensureProfile(){
  const {data,error}=await client.from("community_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
  if(error)throw error;
@@ -272,6 +272,47 @@ async function loadAdminReports(){
  postsBox.innerHTML="";
  posts.forEach(post=>{const card=document.createElement("article");card.className="post";const head=document.createElement("div");head.className="post-author";head.textContent=(authorMap.get(post.author_id)||"Membro")+" · "+(post.is_hidden?"Ocultada":"Visível")+" · "+post.moderation_status;const body=document.createElement("p");body.className="post-body";body.textContent=post.body||"[Publicação somente com imagem]";const date=document.createElement("div");date.className="post-date";date.textContent=new Date(post.created_at).toLocaleString("pt-BR");card.append(head,body,date);if(post.image_path){const img=document.createElement("img");img.src=client.storage.from("community-posts").getPublicUrl(post.image_path).data.publicUrl;img.alt="Imagem da publicação para revisão";img.loading="lazy";img.style.cssText="max-width:100%;max-height:180px;object-fit:contain;border-radius:10px;margin:8px 0";card.append(img)}if(!post.is_hidden){const hide=document.createElement("button");hide.className="btn btn-danger";hide.textContent="Ocultar publicação";hide.onclick=async()=>{hide.disabled=true;const {error}=await client.from("community_posts").update({is_hidden:true,moderation_status:"blocked",moderation_reason:"Ocultada pela administração após revisão.",moderated_at:new Date().toISOString()}).eq("id",post.id);if(error){alert("Não foi possível ocultar: "+error.message);hide.disabled=false;return}await loadAdminReports();await refreshFeed()};card.append(hide)}postsBox.append(card)});
 }
+
+async function moderateMember(memberId, action, nickname){
+ const labels={suspend_24h:"suspender por 24 horas",suspend_7d:"suspender por 7 dias",suspend_30d:"suspender por 30 dias",ban:"banir permanentemente",restore:"restaurar o acesso"};
+ const reason=prompt("Motivo para "+labels[action]+" "+nickname+" (mínimo 5 caracteres):");
+ if(!reason||reason.trim().length<5)return;
+ if(!confirm("Confirmar: "+labels[action]+" "+nickname+"?"))return;
+ const {data:{session}}=await client.auth.getSession();
+ if(!session){alert("Sua sessão expirou. Entre novamente.");return}
+ const response=await fetch(URL+"/functions/v1/community-moderate-member",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({member_id:memberId,action,reason:reason.trim().slice(0,1000)})});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.success){alert(result.error||"Não foi possível concluir a moderação.");return}
+ alert(result.message);
+ await loadAdminMembers();
+}
+async function loadAdminMembers(){
+ const box=$("adminMembers");if(!box)return;
+ box.innerHTML='<div class="empty">Carregando membros…</div>';
+ if(!isCommunityAdmin()){box.textContent="Acesso restrito à administração.";return}
+ const [{data:members,error},{data:logs}] = await Promise.all([
+  client.from("community_profiles").select("user_id,nickname,tag,level").order("created_at",{ascending:false}).limit(100),
+  client.from("community_member_moderation").select("member_id,action,reason,created_at").order("created_at",{ascending:false}).limit(200)
+ ]);
+ if(error){box.textContent="Não foi possível carregar os membros: "+error.message;return}
+ const latest=new Map();(logs||[]).forEach(log=>{if(!latest.has(log.member_id))latest.set(log.member_id,log)});
+ box.innerHTML="";
+ (members||[]).filter(member=>member.user_id!==currentUser.id).forEach(member=>{
+  const card=document.createElement("article");card.className="member";card.style.marginTop="9px";
+  const info=document.createElement("div");info.className="member-info";
+  const name=document.createElement("b");name.textContent=member.nickname+" · @"+member.tag;
+  const status=document.createElement("small");const log=latest.get(member.user_id);
+  status.textContent=log?(log.action==="restore"?"Acesso restaurado":log.action==="ban"?"Banimento aplicado":"Suspensão aplicada")+" · "+new Date(log.created_at).toLocaleDateString("pt-BR"):"Sem sanções registradas";
+  info.append(name,status);
+  const actions=document.createElement("div");actions.style.cssText="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end";
+  const add=(label,action,cls)=>{const btn=document.createElement("button");btn.className="btn "+cls;btn.textContent=label;btn.onclick=()=>moderateMember(member.user_id,action,member.nickname);actions.append(btn)};
+  if(log&&log.action!=="restore"){add("Restaurar","restore","btn-primary")}
+  else {add("24 h","suspend_24h","btn-light");add("7 dias","suspend_7d","btn-light");add("30 dias","suspend_30d","btn-light");add("Banir","ban","btn-danger")}
+  card.append(info,actions);box.append(card);
+ });
+ if(!members?.length)box.innerHTML='<div class="empty">Nenhum membro cadastrado.</div>';
+}
+
 $("refreshReports").onclick=loadAdminReports;
 let selectedImage=null;
 $("postImage").onchange=()=>{const file=$("postImage").files?.[0];selectedImage=file||null;if(!file){$("imagePreview").classList.add("hidden");return}if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>5*1024*1024){selectedImage=null;$("postImage").value="";$("imagePreview").classList.add("hidden");message("publishMessage","Escolha JPG, PNG, WEBP ou GIF com até 5 MB.","error");return}$("imagePreviewImg").src=URL.createObjectURL(file);$("imagePreview").classList.remove("hidden");clearMessage("publishMessage")};
