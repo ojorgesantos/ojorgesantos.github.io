@@ -34,7 +34,7 @@
 </div>
 <div id="authMessage" class="notice hidden" role="status"></div></div></section>
 <section id="appView" class="layout hidden">
-<aside class="sidebar"><nav class="nav"><button data-view="feed" class="active"><span class="ico">⌂</span> Início</button><button data-view="members"><span class="ico">♙</span> Membros</button><button data-view="messages"><span class="ico">✉</span> Chats</button><button data-view="profile"><span class="ico">◉</span> Meu perfil</button></nav><div class="side-note">Comunidade aberta, com convivência respeitosa. Conteúdo ofensivo, spam e assédio podem ser removidos pela moderação.</div></aside>
+<aside class="sidebar"><nav class="nav"><button data-view="feed" class="active"><span class="ico">⌂</span> Início</button><button data-view="members"><span class="ico">♙</span> Membros</button><button data-view="messages"><span class="ico">✉</span> Chats</button><button data-view="profile"><span class="ico">◉</span> Meu perfil</button><button data-view="admin" id="adminNav" class="hidden"><span class="ico">⚑</span> Moderação</button></nav><div class="side-note">Comunidade aberta, com convivência respeitosa. Conteúdo ofensivo, spam e assédio podem ser removidos pela moderação.</div></aside>
 <div class="content">
 <section id="feedView">
 <div class="panel checkin"><div class="checkrow"><div><div class="eyebrow" style="color:#315bd7">PRESENÇA DIÁRIA</div><h2 style="margin-top:5px">Seu check-in</h2><div class="sub">Marque presença e mantenha sua sequência.</div><div class="checkstats"><div class="metric"><b id="xpValue">0</b><span>XP TOTAL</span></div><div class="metric"><b id="levelValue">1</b><span>NÍVEL</span></div><div class="metric"><b id="streakValue">0</b><span>DIAS SEGUIDOS</span></div></div></div><button id="checkinBtn" class="btn btn-primary">✓ Fazer check-in · +10 XP</button></div><div id="checkinMessage" class="sub" style="margin-top:12px" aria-live="polite"></div><div class="xpbar"><span id="xpProgress" style="width:0%"></span></div><div id="xpCaption" class="muted" style="margin-top:6px">Progresso para o próximo nível</div></div>
@@ -44,6 +44,7 @@
 <section id="membersView" class="hidden"><div class="panel"><div class="panel-head"><div><h2>Conheça os membros</h2><div class="sub">Encontre pessoas e acompanhe seus perfis.</div></div></div><div id="memberList" class="members"><div class="empty">Carregando membros…</div></div></div></section>
 <section id="messagesView" class="hidden"><div class="panel"><div class="panel-head"><div><h2>Conversas privadas</h2><div class="sub">Mensagens individuais entre dois membros.</div></div><button id="refreshChats" class="btn btn-light">Atualizar</button></div><div id="chatList"><div class="empty">Carregando conversas…</div></div></div><div id="chatPanel" class="panel hidden"><div class="panel-head"><div><h2 id="chatTitle">Conversa</h2><div class="sub">Chat privado individual</div></div><button id="closeChat" class="btn btn-light">Voltar</button></div><div id="chatMessages" style="max-height:420px;overflow:auto;padding:8px 0"></div><div class="comment-form"><input id="chatInput" maxlength="5000" placeholder="Escreva uma mensagem…"><button id="sendMessage" class="btn btn-primary">Enviar</button></div></div></section>
 <section id="profileView" class="hidden"><div class="panel"><div class="panel-head"><div><h2>Meu perfil</h2><div class="sub">Sua identidade dentro da Comunidade.</div></div></div><div class="profile-top"><div class="profile-avatar" id="profileInitial">EC</div><div><div class="profile-name" id="profileName">Membro</div><div class="profile-tag" id="profileTag">@TAG</div><div class="muted" id="profileStats"></div></div></div><div class="field"><label>NOME DE EXIBIÇÃO</label><input id="editDisplayName" maxlength="40"></div><div class="field"><label>SUA TAG</label><input id="editTag" maxlength="20"></div><div class="field"><label>BIOGRAFIA</label><input id="editBio" maxlength="180" placeholder="Conte um pouco sobre você"></div><button id="saveProfile" class="btn btn-primary">Salvar perfil</button><div id="profileMessage" class="sub"></div><div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px"><h2 style="font-size:14px;margin:0 0 12px">Meu mural</h2><div id="profileMural"><div class="empty">Carregando publicações…</div></div></div></div></section>
+<section id="adminView" class="hidden"><div class="panel"><div class="panel-head"><div><h2>Painel de moderação</h2><div class="sub">Analise denúncias e oculte publicações ou comentários que violem as regras.</div></div><button id="refreshReports" class="btn btn-light">Atualizar</button></div><div id="adminReports"><div class="empty">Carregando denúncias…</div></div></div></section>
 </div></section>
 <div class="footer">Divulga Ceará & Empregos · Comunidade independente</div>
 </main>
@@ -67,8 +68,8 @@ function oauthDraft(){try{return JSON.parse(localStorage.getItem("community_oaut
 function alias(n){return cleanNickname(n)+"@members.divulgacearavagas.com"}
 function initials(s){return (s||"EC").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()}
 function showAuth(){ $("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("logoutTop").classList.add("hidden")}
-function showApp(){ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutTop").classList.remove("hidden")}
-function setView(next){view=next;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===next));["feed","members","messages","profile"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==next));if(next==="members")loadMembers();if(next==="messages")loadChats();if(next==="profile")renderProfile()}
+function showApp(){ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutTop").classList.remove("hidden");$("adminNav").classList.toggle("hidden",currentUser?.app_metadata?.role!=="community_admin")}
+function setView(next){view=next;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===next));["feed","members","messages","profile","admin"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==next));if(next==="members")loadMembers();if(next==="messages")loadChats();if(next==="profile")renderProfile();if(next==="admin")loadAdminReports()}
 async function ensureProfile(){
  const {data,error}=await client.from("community_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
  if(error)throw error;
@@ -78,6 +79,7 @@ async function ensureProfile(){
  const tag=String(draft?.tag||currentUser.user_metadata?.community_tag||nickname).replace(/[^a-zA-Z0-9_-]/g,"").slice(0,20)||"MEMBRO";
  const [ncheck,tcheck]=await Promise.all([client.from("community_profiles").select("user_id").ilike("nickname",nickname).limit(1),client.from("community_profiles").select("user_id").ilike("tag",tag).limit(1)]);
  if(ncheck.data?.length||tcheck.data?.length)throw new Error("O nickname ou TAG escolhidos já estão em uso. Tente novamente com outros dados.");
+ if(currentUser.app_metadata?.provider==="google"){const {data:sessionData}=await client.auth.getSession();const gate=await fetch(URL+"/functions/v1/community-nickname-signup",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+(sessionData.session?.access_token||"")},body:JSON.stringify({mode:"google-complete"})});const gateResult=await gate.json().catch(()=>({}));if(!gate.ok)throw new Error(gateResult.error||"Não foi possível validar o cadastro Google nesta conexão.");}
  const inserted=await client.from("community_profiles").insert({user_id:currentUser.id,nickname,tag,display_name:nickname}).select().single();
  if(inserted.error)throw inserted.error;localStorage.removeItem("community_oauth_draft");currentProfile=inserted.data;return inserted.data;
 }
@@ -104,7 +106,7 @@ $("signupBtn").onclick=async()=>{
  $("signupBtn").disabled=true;$("signupBtn").textContent="Criando conta…";
  try{
   if(mode==="email"){
-   if(!email){throw new Error("Informe seu e-mail.")}
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){throw new Error("Informe um endereço de e-mail válido.")}
    const response=await fetch(URL+"/functions/v1/community-nickname-signup",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY},body:JSON.stringify({mode:"email",email,nickname,tag,password})});
    const result=await response.json();if(!response.ok)throw new Error(result.error||"Não foi possível criar a conta.");
    message("authMessage","Cadastro recebido! Verifique seu e-mail para confirmar a conta. O limite de um cadastro por IP a cada 24 horas está ativo.","success");
@@ -167,6 +169,29 @@ async function refreshFeed(){
   const report=document.createElement("button");report.textContent="Denunciar";report.onclick=async()=>{const reason=prompt("Explique o motivo da denúncia (mínimo 5 caracteres):");if(!reason||reason.trim().length<5)return;const {error}=await client.from("community_reports").insert({reporter_id:currentUser.id,target_type:"post",target_id:post.id,reason:reason.trim().slice(0,1000)});if(error)alert("Não foi possível registrar a denúncia: "+error.message);else alert("Denúncia registrada. Obrigado por ajudar a manter a Comunidade segura.")};actions.append(like,commentToggle,report);article.append(head,body);if(post.image_path){const image=document.createElement("img");image.src=client.storage.from("community-posts").getPublicUrl(post.image_path).data.publicUrl;image.alt="Imagem publicada por "+p.nickname;image.loading="lazy";image.style.cssText="display:block;max-width:100%;max-height:560px;object-fit:contain;border-radius:14px;margin:8px 0 12px";article.append(image)}article.append(actions,commentPanel);box.append(article);
  });
 }
+async function loadAdminReports(){
+ const box=$("adminReports");box.innerHTML='<div class="empty">Carregando denúncias…</div>';
+ if(currentUser?.app_metadata?.role!=="community_admin"){box.innerHTML='<div class="empty">Acesso restrito à administração.</div>';return}
+ const {data:reports,error}=await client.from("community_reports").select("id,target_type,target_id,reason,status,created_at").order("created_at",{ascending:false}).limit(60);
+ if(error){box.innerHTML='<div class="empty">Não foi possível carregar as denúncias: '+String(error.message).replace(/[<>&]/g,"")+'</div>';return}
+ if(!reports?.length){box.innerHTML='<div class="empty">Nenhuma denúncia registrada até agora.</div>';return}
+ box.innerHTML="";
+ for(const report of reports){
+  const card=document.createElement("article");card.className="post";
+  const title=document.createElement("div");title.className="post-author";title.textContent="Denúncia · "+report.target_type+" · "+report.status;
+  const reason=document.createElement("p");reason.className="post-body";reason.textContent=report.reason;
+  const meta=document.createElement("div");meta.className="post-date";meta.textContent=new Date(report.created_at).toLocaleString("pt-BR")+" · ID: "+report.target_id;
+  const actions=document.createElement("div");actions.className="post-actions";
+  if(report.target_type==="post"||report.target_type==="comment"){
+   const hide=document.createElement("button");hide.className="btn-danger";hide.textContent="Ocultar conteúdo";
+   hide.onclick=async()=>{hide.disabled=true;const table=report.target_type==="post"?"community_posts":"community_comments";const patch=report.target_type==="post"?{is_hidden:true,moderation_status:"blocked",moderation_reason:report.reason,moderated_at:new Date().toISOString()}:{is_hidden:true};const {error}=await client.from(table).update(patch).eq("id",report.target_id);if(error){alert("Falha ao ocultar: "+error.message);hide.disabled=false;return}await client.from("community_reports").update({status:"resolved"}).eq("id",report.id);await loadAdminReports();await refreshFeed()};
+   actions.append(hide);
+  }
+  const resolve=document.createElement("button");resolve.textContent="Marcar como resolvida";resolve.onclick=async()=>{resolve.disabled=true;const {error}=await client.from("community_reports").update({status:"resolved"}).eq("id",report.id);if(error){alert("Falha ao atualizar denúncia: "+error.message);resolve.disabled=false;return}await loadAdminReports()};
+  actions.append(resolve);card.append(title,reason,meta,actions);box.append(card);
+ }
+}
+$("refreshReports").onclick=loadAdminReports;
 let selectedImage=null;
 $("postImage").onchange=()=>{const file=$("postImage").files?.[0];selectedImage=file||null;if(!file){$("imagePreview").classList.add("hidden");return}if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>5*1024*1024){selectedImage=null;$("postImage").value="";$("imagePreview").classList.add("hidden");message("publishMessage","Escolha JPG, PNG, WEBP ou GIF com até 5 MB.","error");return}$("imagePreviewImg").src=URL.createObjectURL(file);$("imagePreview").classList.remove("hidden");clearMessage("publishMessage")};
 $("removeImage").onclick=()=>{selectedImage=null;$("postImage").value="";$("imagePreview").classList.add("hidden");$("imagePreviewImg").removeAttribute("src")};
