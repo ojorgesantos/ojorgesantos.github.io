@@ -134,6 +134,8 @@ async function googleAuth(isSignup){
   if(!validNickname(nickname)||!validTag(tag)){message("authMessage","Antes de continuar com Google, escolha um nickname e uma TAG válidos.","error");return}
   const [n,t]=await Promise.all([client.from("community_profiles").select("user_id").ilike("nickname",nickname).limit(1),client.from("community_profiles").select("user_id").ilike("tag",tag).limit(1)]);
   if(n.data?.length||t.data?.length){message("authMessage","Esse nickname ou TAG já está em uso.","error");return}
+  const gate=await fetch(URL+"/functions/v1/community-nickname-signup",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY},body:JSON.stringify({mode:"google",nickname,tag})});
+  const gateResult=await gate.json();if(!gate.ok)throw new Error(gateResult.error||"Limite de cadastro por conexão atingido.");
   localStorage.setItem("community_oauth_draft",JSON.stringify({nickname,tag}));
  }else localStorage.removeItem("community_oauth_draft");
  const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://ojorgesantos.github.io/comunidade/"}});
