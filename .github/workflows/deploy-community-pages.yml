@@ -28,6 +28,10 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Validate community JavaScript
+        run: |
+          sed -n '/<script>/,/<\/script>/p' comunidade/index.html | sed '1d;$d' > /tmp/community.js
+          node --check /tmp/community.js
       - name: Upload community site
         uses: actions/upload-pages-artifact@v3
         with:
