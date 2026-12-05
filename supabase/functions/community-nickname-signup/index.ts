@@ -29,8 +29,8 @@ Deno.serve(async(req:Request)=>{
   const password=String(body?.password||"");
   if(!/^[a-z0-9_]{3,20}$/.test(nickname)) return json({error:"Use um nickname de 3 a 20 caracteres: letras, números ou _."},400,origin);
   if(!/^[a-zA-Z0-9_-]{3,20}$/.test(tag)) return json({error:"A TAG deve ter de 3 a 20 caracteres: letras, números, _ ou hífen."},400,origin);
-  if(password.length<8 || password.length>72 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) return json({error:"Use uma senha de pelo menos 8 caracteres, com letras maiúsculas, minúsculas e números."},400,origin);
-  if(mode!=="email" && mode!=="nickname") return json({error:"Modalidade de cadastro inválida."},400,origin);
+  if(mode!=="email" && mode!=="nickname" && mode!=="google") return json({error:"Modalidade de cadastro inválida."},400,origin);
+  if(mode!=="google" && (password.length<8 || password.length>72 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password))) return json({error:"Use uma senha de pelo menos 8 caracteres, com letras maiúsculas, minúsculas e números."},400,origin);
   if(mode==="email" && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({error:"Informe um e-mail válido."},400,origin);
   const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if(!serviceKey) throw new Error("Configuração segura indisponível.");
@@ -40,6 +40,7 @@ Deno.serve(async(req:Request)=>{
   const ipHash=await hashIp(ip,serviceKey);
   const rate=await fetch(PROJECT_URL+"/rest/v1/rpc/community_check_signup_rate_limit",{method:"POST",headers:{"apikey":serviceKey,"Authorization":"Bearer "+serviceKey,"Content-Type":"application/json"},body:JSON.stringify({p_ip_hash:ipHash})});
   if(!rate.ok || await rate.json()!==true) return json({error:"Limite de cadastros atingido para esta conexão. Tente novamente mais tarde."},429,origin);
+  if(mode==="google") return json({success:true,message:"Cadastro Google autorizado para esta conexão."},200,origin);
   if(mode==="email") {
    const signup=await fetch(PROJECT_URL+"/auth/v1/signup",{method:"POST",headers:{"apikey":PUBLISHABLE,"Content-Type":"application/json"},body:JSON.stringify({email,password,data:{community_nickname:nickname,community_tag:tag,login_method:"email"}})});
    const signupResult=await signup.json().catch(()=>null);
