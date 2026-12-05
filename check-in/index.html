@@ -1,101 +1,14 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#2855d9">
-<title>Check-in diário | Divulga Ceará & Empregos</title>
-<style>
-:root{--blue:#3159d9;--blue2:#203fae;--ink:#202b45;--muted:#71809a;--bg:#f2f5fc;--line:#e8ecf5;--gold:#ffc85b;--green:#16a36a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh}
-.wrap{max-width:720px;margin:auto;padding:20px 15px 40px}
-.top{display:flex;align-items:center;gap:11px;margin:4px 2px 18px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#426af0,#233da8);color:white;display:grid;place-items:center;font-weight:900;letter-spacing:-1px;box-shadow:0 5px 14px #3159d933}.brand b{display:block;font-size:13px;letter-spacing:.4px}.brand small{font-size:11px;color:var(--muted)}
-.hero{position:relative;overflow:hidden;border-radius:25px;padding:25px 23px 24px;color:white;background:radial-gradient(circle at 90% 10%,#718eff 0,transparent 36%),linear-gradient(135deg,#345fe8,#243da9);box-shadow:0 14px 34px #294bbd35}
-.hero:after{content:"✓";position:absolute;right:24px;bottom:-46px;font-size:170px;font-weight:900;color:#ffffff12;line-height:1}
-.eyebrow{font-size:10px;font-weight:850;letter-spacing:2px;color:#dce5ff}.hero h1{font-size:clamp(25px,6vw,34px);line-height:1.1;margin:10px 0 9px;max-width:430px}.hero p{font-size:13px;line-height:1.55;color:#e4eaff;margin:0;max-width:440px}
-.card{background:white;border:1px solid var(--line);border-radius:21px;padding:20px;margin-top:14px;box-shadow:0 7px 22px #1d37690a}
-.cardhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.card h2{font-size:16px;margin:0}.pill{font-size:10px;font-weight:800;color:#3557c9;background:#edf1ff;padding:7px 10px;border-radius:99px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:17px}.stat{background:#f5f7fc;border:1px solid #edf0f7;border-radius:15px;padding:13px 9px;text-align:center}.stat b{display:block;font-size:26px;line-height:1.2;color:#263e9f}.stat span{font-size:10px;color:var(--muted);font-weight:650}
-.action{margin-top:17px;width:100%;border:0;border-radius:15px;padding:17px 16px;background:linear-gradient(100deg,#ffcf68,#ffb936);color:#533800;font-size:15px;font-weight:900;letter-spacing:.2px;box-shadow:0 7px 17px #ffbf4b40;cursor:pointer;transition:transform .12s,opacity .12s}.action:active{transform:scale(.99)}.action:disabled{opacity:.62;cursor:default;box-shadow:none}
-.status{min-height:20px;margin:11px 2px 0;font-size:12px;line-height:1.5;color:var(--muted);text-align:center}.status.ok{color:#168353;font-weight:750}.status.err{color:#b13a43}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:17px}.day{text-align:center;font-size:10px;color:var(--muted);font-weight:700}.bubble{width:35px;height:35px;margin:7px auto 0;border-radius:50%;display:grid;place-items:center;background:#f0f2f8;color:#8b96aa;font-size:12px;font-weight:800}.bubble.today{outline:2px solid #ffc85b;outline-offset:2px}.bubble.checked{background:#e2f7ed;color:#168353}
-.rulegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}.rule{padding:13px 10px;background:#f6f8fd;border-radius:14px}.rule i{display:block;font-style:normal;font-size:19px;margin-bottom:7px}.rule b{display:block;font-size:11px}.rule span{font-size:10px;color:var(--muted);line-height:1.4;display:block;margin-top:3px}
-.note{font-size:10px;color:#8792a6;line-height:1.55;text-align:center;margin:15px 8px 0}.foot{text-align:center;font-size:10px;color:#9aa4b5;margin-top:18px}
-@media(max-width:420px){.wrap{padding:14px 12px 30px}.hero{padding:22px 19px}.card{padding:17px}.stats{gap:6px}.stat{padding:11px 5px}.stat b{font-size:23px}.rulegrid{gap:7px}.rule{padding:11px 8px}}
-</style></head>
-<body><main class="wrap">
-<header class="top"><div class="logo">EC</div><div class="brand"><b>DIVULGA CEARÁ & EMPREGOS</b><small>Comunidade • presença • conquistas</small></div></header>
-<section class="hero"><div class="eyebrow">CHECK-IN DA COMUNIDADE</div><h1>Marque presença. Ganhe pontos. 🔥</h1><p>Todo dia é uma nova chance de fortalecer sua sequência e somar pontos na comunidade.</p></section>
-<section class="card">
- <div class="cardhead"><h2>Seu resumo</h2><span class="pill" id="dayLabel">HOJE</span></div>
- <div class="stats">
-  <div class="stat"><b id="points">—</b><span>PONTOS</span></div>
-  <div class="stat"><b id="streak">—</b><span>DIAS SEGUIDOS</span></div>
-  <div class="stat"><b id="total">—</b><span>CHECK-INS</span></div>
- </div>
- <button class="action" id="checkin">✓ &nbsp; FAZER CHECK-IN</button>
- <div class="status" id="status" aria-live="polite">Carregando sua participação…</div>
-</section>
-<section class="card">
- <div class="cardhead"><h2>Presença nesta semana</h2><span class="pill">7 DIAS</span></div>
- <div class="week" id="week"></div>
-</section>
-<section class="card">
- <h2>Como funciona</h2>
- <div class="rulegrid">
-  <div class="rule"><i>👆</i><b>Um toque</b><span>Toque no botão para marcar presença.</span></div>
-  <div class="rule"><i>⭐</i><b>+10 pontos</b><span>Receba pontos por check-in confirmado.</span></div>
-  <div class="rule"><i>🔥</i><b>Sequência</b><span>Volte diariamente para manter sua sequência.</span></div>
- </div>
-</section>
-<p class="note">Sem cadastro e sem e-mail. O limite diário é aplicado pelo endereço IP da conexão. Pessoas usando o mesmo Wi-Fi podem compartilhar o mesmo limite; redes móveis podem alterar o IP.</p>
-<div class="foot">Divulga Ceará & Empregos • Sistema de participação</div>
-</main>
-<script>
-(function(){
-"use strict";
-var API="https://zhadzgjghuruflobevrp.supabase.co/functions/v1/ceara-checkin";
-var KEY="sb_publishable_XzPbCAvEnG1TeR4cOeYKOA_r26onemx";
-var $=function(id){return document.getElementById(id)};
-function setStatus(text,kind){$("status").textContent=text;$("status").className="status "+(kind||"")}
-function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function renderWeek(){
- var now=new Date(),fmt=new Intl.DateTimeFormat("en-US",{timeZone:"America/Fortaleza",weekday:"short",year:"numeric",month:"2-digit",day:"2-digit"}),parts=fmt.formatToParts(now),o={};
- parts.forEach(function(x){o[x.type]=x.value});
- var today=new Date(Number(o.year),Number(o.month)-1,Number(o.day)),dow=today.getDay(),monday=new Date(today);
- monday.setDate(today.getDate()-(dow===0?6:dow-1));
- var names=["SEG","TER","QUA","QUI","SEX","SÁB","DOM"],box=$("week");box.innerHTML="";
- for(var i=0;i<7;i++){var d=new Date(monday);d.setDate(monday.getDate()+i);var el=document.createElement("div"),bubble=document.createElement("div");el.className="day";el.textContent=names[i];bubble.className="bubble"+(dateKey(d)===dateKey(today)?" today":"");bubble.textContent=d.getDate();el.appendChild(bubble);box.appendChild(el)}
-}
-async function call(action){
- var response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY},body:JSON.stringify({action:action})});
- var data=await response.json().catch(function(){return {error:"Resposta inválida do servidor."}});
- if(!response.ok)throw new Error(data.error||"Não foi possível concluir. Tente novamente.");
- return data;
-}
-function paint(data){
- $("points").textContent=Number(data.total_points||0).toLocaleString("pt-BR");
- $("streak").textContent=Number(data.streak_days||0).toLocaleString("pt-BR");
- $("total").textContent=Number(data.total_checkins||0).toLocaleString("pt-BR");
- $("checkin").disabled=!!data.checked_today;
- $("checkin").textContent=data.checked_today?"✓  PRESENÇA CONFIRMADA":"✓  FAZER CHECK-IN";
- if(data.checked_today)setStatus("Sua presença de hoje já está registrada. Volte amanhã para continuar!","ok");
- else setStatus("Você ainda não marcou presença hoje. Ganhe +10 pontos!");
-}
-async function load(){
- $("checkin").disabled=true;
- try{paint(await call("status"))}
- catch(e){setStatus(e.message,"err");$("checkin").disabled=false;$("points").textContent="—";$("streak").textContent="—";$("total").textContent="—"}
-}
-$("checkin").addEventListener("click",async function(){
- if($("checkin").disabled)return;
- $("checkin").disabled=true;$("checkin").textContent="REGISTRANDO…";setStatus("Confirmando sua presença…");
- try{
-  var data=await call("checkin");
-  paint(data);
-  if(data.awarded)setStatus("Check-in confirmado! Você ganhou +10 pontos. 🎉","ok");
-  else setStatus("Sua presença de hoje já estava registrada. Volte amanhã!","ok");
- }catch(e){setStatus(e.message,"err");$("checkin").disabled=false;$("checkin").textContent="✓  TENTAR NOVAMENTE"}
-});
-renderWeek();load();
-})();
-</script></body></html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0;url=https://ojorgesantos.github.io/comunidade/">
+<meta name="robots" content="noindex">
+<title>Comunidade | Divulga Ceará & Empregos</title>
+<script>location.replace("https://ojorgesantos.github.io/comunidade/");</script>
+</head>
+<body>
+<p>O check-in agora faz parte da Comunidade. <a href="https://ojorgesantos.github.io/comunidade/">Acessar Comunidade</a>.</p>
+</body>
+</html>
