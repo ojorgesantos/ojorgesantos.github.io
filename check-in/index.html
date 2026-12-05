@@ -52,10 +52,20 @@ footer{text-align:center;color:#98a1b5;font-size:10px;margin-top:22px}
       <button class="action" id="checkinButton" type="button">✓ &nbsp; FAZER CHECK-IN</button>
       <div class="feedback" id="feedback" role="status" aria-live="polite">Verificando sua presença…</div>
     </section>
+    <section class="panel" style="margin-top:14px">
+      <h2>Movimento geral da comunidade</h2>
+      <div class="sub">Contagem coletiva salva no servidor. Não depende do histórico do Google ou do navegador de cada participante.</div>
+      <div class="stats">
+        <div class="stat"><b id="globalPeople">—</b><span>PARTICIPANTES</span></div>
+        <div class="stat"><b id="globalToday">—</b><span>CHECK-INS HOJE</span></div>
+        <div class="stat"><b id="globalTotal">—</b><span>TOTAL DE PRESENÇAS</span></div>
+      </div>
+      <p class="note">Participantes são identificadores anônimos de dispositivos que já fizeram ao menos um check-in. Não são nomes ou perfis pessoais.</p>
+    </section>
     <div class="stats">
-      <div class="stat"><b id="total">—</b><span>DIAS REGISTRADOS</span></div>
-      <div class="stat"><b id="streak">—</b><span>DIAS SEGUIDOS</span></div>
-      <div class="stat"><b id="points">—</b><span>PONTOS ACUMULADOS</span></div>
+      <div class="stat"><b id="total">—</b><span>SEUS DIAS REGISTRADOS</span></div>
+      <div class="stat"><b id="streak">—</b><span>SUA SEQUÊNCIA</span></div>
+      <div class="stat"><b id="points">—</b><span>SEUS PONTOS</span></div>
     </div>
     <section class="panel history">
       <h2>Seu histórico recente</h2>
@@ -63,7 +73,7 @@ footer{text-align:center;color:#98a1b5;font-size:10px;margin-top:22px}
       <div class="days" id="days">
         <div class="day"><b>SEG</b><i>·</i></div><div class="day"><b>TER</b><i>·</i></div><div class="day"><b>QUA</b><i>·</i></div><div class="day"><b>QUI</b><i>·</i></div><div class="day"><b>SEX</b><i>·</i></div><div class="day"><b>SÁB</b><i>·</i></div><div class="day"><b>DOM</b><i>·</i></div>
       </div>
-      <p class="note">O registro é associado a um identificador anônimo salvo neste aparelho. Se você limpar os dados do navegador ou trocar de dispositivo, um novo identificador poderá ser criado e o histórico anterior não será associado automaticamente.</p>
+      <p class="note">Os registros já enviados ficam salvos no servidor e não desaparecem quando você apaga apenas o histórico de navegação do Google/Chrome. Se apagar também os dados do site ou trocar de aparelho, um novo identificador anônimo poderá ser criado; as presenças antigas continuam no total geral, mas não serão vinculadas ao novo identificador.</p>
     </section>
   </div>
   <aside class="panel side-card">
@@ -135,6 +145,10 @@ footer{text-align:center;color:#98a1b5;font-size:10px;margin-top:22px}
     document.getElementById("days").innerHTML = items.join("");
   }
   function paint(data) {
+    const global = data.global || {};
+    document.getElementById("globalPeople").textContent = global.total_participants ?? "—";
+    document.getElementById("globalToday").textContent = global.checkins_today ?? "—";
+    document.getElementById("globalTotal").textContent = global.total_checkins ?? "—";
     document.getElementById("total").textContent = data.total_checkins ?? data.checkins_total ?? 0;
     document.getElementById("streak").textContent = data.streak_days ?? data.streak ?? 0;
     document.getElementById("points").textContent = data.total_points ?? ((data.checkins_total || 0) * 10);
