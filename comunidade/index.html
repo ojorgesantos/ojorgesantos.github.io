@@ -139,7 +139,8 @@ function oauthDraft(){try{return JSON.parse(localStorage.getItem("community_oaut
 function alias(n){return cleanNickname(n)+"@members.divulgacearavagas.com"}
 function initials(s){return (s||"EC").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()}
 function showAuth(){ $("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("logoutTop").classList.add("hidden")}
-function isCommunityAdmin(){return currentUser?.app_metadata?.role==="community_admin"||currentUser?.id==="4a9d422f-0dfc-4674-a392-7f6779808e34"}\nfunction showApp(){ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutTop").classList.remove("hidden");$("adminNav").classList.toggle("hidden",!isCommunityAdmin())}
+function isCommunityAdmin(){return currentUser?.app_metadata?.role==="community_admin"||currentUser?.id==="4a9d422f-0dfc-4674-a392-7f6779808e34"}
+function showApp(){ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutTop").classList.remove("hidden");$("adminNav").classList.toggle("hidden",!isCommunityAdmin())}
 function setView(next){view=next;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===next));["feed","members","messages","profile","admin"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==next));if(next==="members")loadMembers();if(next==="messages")loadChats();if(next==="profile")renderProfile();if(next==="admin")loadAdminReports()}
 async function ensureProfile(){
  const {data,error}=await client.from("community_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
@@ -155,7 +156,7 @@ async function ensureProfile(){
  if(inserted.error)throw inserted.error;localStorage.removeItem("community_oauth_draft");currentProfile=inserted.data;return inserted.data;
 }
 async function afterLogin(){
- const {data:{user}}=await client.auth.getUser();currentUser=user;if(!user){showAuth();return}
+ await client.auth.refreshSession();const {data:{user}}=await client.auth.getUser();currentUser=user;if(!user){showAuth();return}
  try{await ensureProfile();showApp();setView("feed");await refreshFeed();await loadCheckin()}catch(e){console.error(e);showAuth();message("authMessage","Sua sessão foi criada, mas não foi possível preparar seu perfil: "+e.message,"error")}
 }
 $("tabLogin").onclick=()=>{$("tabLogin").classList.add("active");$("tabSignup").classList.remove("active");$("loginForm").classList.remove("hidden");$("signupForm").classList.add("hidden");clearMessage("authMessage")};
