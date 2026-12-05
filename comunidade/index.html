@@ -162,7 +162,9 @@ async function afterLogin(){
 $("tabLogin").onclick=()=>{$("tabLogin").classList.add("active");$("tabSignup").classList.remove("active");$("loginForm").classList.remove("hidden");$("signupForm").classList.add("hidden");clearMessage("authMessage")};
 $("tabSignup").onclick=()=>{$("tabSignup").classList.add("active");$("tabLogin").classList.remove("active");$("signupForm").classList.remove("hidden");$("loginForm").classList.add("hidden");clearMessage("authMessage")};
 $("loginMode").onchange=()=>{$("loginIdLabel").textContent=$("loginMode").value==="email"?"E-MAIL":"NICKNAME";$("loginId").placeholder=$("loginMode").value==="email"?"voce@exemplo.com":"Seu nickname"};
-$("signupMode").onchange=()=>{$("emailField").classList.toggle("hidden",$("signupMode").value!=="email")};\n$("signupNickname").addEventListener("input",()=>{if(!$("signupTag").dataset.edited){$("signupTag").value=$("signupNickname").value.toUpperCase().replace(/[^A-Z0-9_-]/g,"").slice(0,20)}});\n$("signupTag").addEventListener("input",()=>{$("signupTag").dataset.edited="1"});
+$("signupMode").onchange=()=>{$("emailField").classList.toggle("hidden",$("signupMode").value!=="email")};
+$("signupNickname").addEventListener("input",()=>{if(!$("signupTag").dataset.edited){$("signupTag").value=$("signupNickname").value.toUpperCase().replace(/[^A-Z0-9_-]/g,"").slice(0,20)}});
+$("signupTag").addEventListener("input",()=>{$("signupTag").dataset.edited="1"});
 $("signupBtn").onclick=async()=>{
  clearMessage("authMessage");const mode=$("signupMode").value,nickname=cleanNickname($("signupNickname").value),tag=cleanTag($("signupTag").value),password=$("signupPassword").value,email=$("signupEmail").value.trim();
  if(!validNickname(nickname)){message("authMessage","Nickname: use de 3 a 20 caracteres, letras, números ou _.","error");return}
