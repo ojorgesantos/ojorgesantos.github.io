@@ -102,7 +102,7 @@ $("signupBtn").onclick=async()=>{
    if(data.session){currentUser=data.user;const p=await client.from("community_profiles").insert({user_id:data.user.id,nickname,tag,display_name:nickname});if(p.error)throw p.error;await afterLogin()}
    else message("authMessage","Cadastro iniciado! Verifique seu e-mail para confirmar a conta e depois entre na Comunidade.","success");
   }else{
-   const response=await fetch(URL+"/functions/v1/community-nickname-signup",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY},body:JSON.stringify({nickname,password})});
+   const response=await fetch(URL+"/functions/v1/community-nickname-signup",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY},body:JSON.stringify({nickname,tag,password})});
    const result=await response.json();if(!response.ok)throw new Error(result.error||"Não foi possível criar a conta.");
    const {data,error}=await client.auth.signInWithPassword({email:alias(nickname),password});if(error)throw error;
    const p=await client.from("community_profiles").insert({user_id:data.user.id,nickname,tag,display_name:nickname});if(p.error)throw p.error;
